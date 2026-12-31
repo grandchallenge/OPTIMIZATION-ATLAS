@@ -1,0 +1,38 @@
+version: 1
+project:
+  id: gcl-opt-atlas-2026
+  title: "The Post-Rate Optimization Atlas"
+  subtitle: "Mechanistic Laws, Phase Transitions, and Geometry in Modern Deep Learning"
+  description: >-
+    An interactive open-source monograph bridging numerical optimization theory
+    and deep learning practice, inspired by Mark Schmidt's ICML 2026 tutorial.
+  keywords:
+    - numerical optimization
+    - deep learning
+    - AdamW
+    - Muon
+    - critical batch size
+    - WSD schedule
+    - muP
+    - Lanczos Hessian
+  authors:
+    - name: Grand Challenge Labs
+      affiliation: Grand Challenge Technologies Ltd.
+  license: CC-BY-4.0
+  toc:
+    - file: manuscript/00_two_cultures.md
+    - file: manuscript/01_local_smoothness_and_clipping.md
+    - file: manuscript/02_batch_size_and_wsd.md
+    - file: manuscript/03_geometry_adam_muon.md
+    - file: manuscript/04_architecture_as_preconditioning.md
+    - file: manuscript/05_finite_sum_vs_streaming.md
+    - file: manuscript/06_post_rate_manifesto.md
+  exports:
+    - format: pdf
+      template: plain_latex_book
+      output: exports/gcl_opt_atlas.pdf
+site:
+  template: book-theme
+  options:
+    logo_text: "GCL-OPT-2026"
+    folders: true

@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCL-OPT-2026 | Lab 05: Finite-Sum vs. Infinite-Stream Data</title>
+<style>
+:root,
+[data-theme="light"] {
+  --paper: #f8f7f2;
+  --bg: #f8f7f2;
+  --bg-elev: #f8f7f2;
+  --bg-panel: #f8f7f2;
+  --bg-control: #e9eeef;
+  --canvas-border: #bac4c8;
+  --rule: #8f9495;
+  --border: #c2c4c3;
+  --border-strong: #8f9495;
+  --ink: #11151b;
+  --ink-muted: #3b4856;
+  --ink-dim: #495866;
+  --blue: #0647a6;
+  --accent: #0647a6;
+  --accent-soft: #e4ebf9;
+  --accent-border: #0647a6;
+  --mark: #174d8e;
+  --c-gd: #0647a6;
+  --c-adam: #9a4d00;
+  --c-muon: #0c6b4d;
+  --c-newton: #a61c28;
+  --c-ref: #495866;
+  --grid: rgba(17, 21, 27, 0.09);
+  --contour: rgba(17, 21, 27, 0.18);
+  --axis: rgba(17, 21, 27, 0.34);
+  --cooldown-fill: rgba(12, 107, 77, 0.08);
+  --danger-fill: rgba(166, 28, 40, 0.08);
+  --warn-bg: #f5e2e4;
+  --warn-ink: #8e1520;
+  --ok-bg: #e2efe9;
+  --ok-ink: #09523b;
+  --mid-bg: #f4eadb;
+  --mid-ink: #7c3d00;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+[data-theme="dark"] {
+  --paper: #11151b;
+  --bg: #11151b;
+  --bg-elev: #161c24;
+  --bg-panel: #161c24;
+  --bg-control: #1c232d;
+  --canvas-border: #3a4654;
+  --rule: #4c5866;
+  --border: #323c48;
+  --border-strong: #536172;
+  --ink: #f3f1ea;
+  --ink-muted: #b8c2cc;
+  --ink-dim: #93a1b0;
+  --blue: #7cb3ff;
+  --accent: #7cb3ff;
+  --accent-soft: rgba(124, 179, 255, 0.14);
+  --accent-border: #7cb3ff;
+  --mark: #7cb3ff;
+  --c-gd: #7cb3ff;
+  --c-adam: #e6b15c;
+  --c-muon: #58c99d;
+  --c-newton: #ef7d85;
+  --c-ref: #9aa8b8;
+  --grid: rgba(243, 241, 234, 0.09);
+  --contour: rgba(243, 241, 234, 0.18);
+  --axis: rgba(243, 241, 234, 0.34);
+  --cooldown-fill: rgba(88, 201, 157, 0.10);
+  --danger-fill: rgba(239, 125, 133, 0.10);
+  --warn-bg: #2c1c20;
+  --warn-ink: #f69da4;
+  --ok-bg: #182b27;
+  --ok-ink: #7bdcb5;
+  --mid-bg: #2a241b;
+  --mid-ink: #f0c478;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.shell {
+  width: min(1400px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 16px 0 40px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.brand-kicker {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 400;
+}
+.brand-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn:active { transform: translateY(1px); }
+.btn.active {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.top-actions .btn {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  border-radius: 5px;
+}
+.top-actions a.btn {
+  color: var(--accent);
+  border-color: var(--accent);
+  border-width: 1.5px;
+  font-weight: 700;
+}
+.controls-card {
+  background: transparent;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  padding: 14px 0 16px;
+  margin-bottom: 16px;
+}
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.presets-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-right: 6px;
+}
+.sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 14px 22px;
+}
+.control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.control-val {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.control-hint {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.drop-zone {
+  border: 1px dashed var(--rule);
+  border-radius: 0;
+  padding: 10px 14px;
+  background: var(--bg-control);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-muted);
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.legend-item:hover { border-color: var(--accent); }
+.legend-item.off { opacity: 0.36; }
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+  display: inline-block;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: transparent; }
+.badge-mid { background: var(--mid-bg); color: var(--mid-ink); border-color: transparent; }
+.badge-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 960px) {
+  .panels { grid-template-columns: 1fr; }
+}
+.panel {
+  background: transparent;
+  border-top: 1px solid var(--rule);
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  padding: 12px 0 6px;
+  display: flex;
+  flex-direction: column;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.panel-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+.panel-sub {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 416px;
+  border: 1px solid var(--canvas-border);
+  background: var(--bg-control);
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 0;
+  background: var(--bg-control);
+}
+.readout-strip {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--border);
+}
+.metric-box {
+  background: transparent;
+  border-right: 1px solid var(--border);
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 0;
+  padding: 12px 14px;
+}
+.metric-box:last-child { border-right: 0; }
+.metric-label {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+.metric-value {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.metric-note {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.footer-note {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+#budgetCanvas { cursor: ew-resize; }
+#horizonCanvas { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">Grand Challenge Labs &middot; GCL-OPT-2026 &middot; Lab 05</span>
+      <h1 class="brand-title">Finite-Sum vs. Infinite-Stream Data: Why Variance Reduction Vanished</h1>
+      <span class="brand-sub">Exact bias-variance &amp; ERM generalization decomposition comparing Single-Pass SGD, Finite-Sum SGD, SVRG &amp; SAG/SAGA</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="index.html">&larr; Atlas Portal</a>
+      <a class="btn" href="lab_06_autopsy.html">Lab 06: Empirical Autopsy &rarr;</a>
+      <button class="btn" id="copyBtn" type="button">Copy Deep Link</button>
+      <button class="btn" id="themeBtn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="controls-card">
+    <div class="presets-row">
+      <span class="presets-label">Data Regimes</span>
+      <button class="btn preset-btn" data-preset="finite" type="button">Classical Finite-Sum (n = 80)</button>
+      <button class="btn preset-btn" data-preset="crossover" type="button">Epoch-1 Crossover (n &approx; C)</button>
+      <button class="btn preset-btn" data-preset="stream" type="button">LLM Infinite Stream (n = 50,000)</button>
+      <button class="btn" id="modeToggle" type="button">Metric: Population (Test) Risk</button>
+    </div>
+    <div class="sliders-grid">
+      <div class="control-item">
+        <div class="control-head">
+          <label for="nExp">Dataset Size (n examples)</label>
+          <span class="control-val mono" id="nVal">200</span>
+        </div>
+        <input id="nExp" type="range" min="1.30" max="5.00" step="0.02" value="2.30" />
+        <span class="control-hint">Log10 scale n &isin; [20, 100k] &mdash; click Panel B to snap n</span>
+      </div>
+      <div class="control-item">
+        <div class="control-head">
+          <label for="budget">Compute Budget (C grad evals)</label>
+          <span class="control-val mono" id="budgetVal">1200</span>
+        </div>
+        <input id="budget" type="range" min="300" max="3000" step="50" value="1200" />
+        <span class="control-hint">Fixed total gradient evaluations across all methods</span>
+      </div>
+      <div class="control-item">
+        <div class="control-head">
+          <label for="sigma">Observation Noise (&sigma;)</label>
+          <span class="control-val mono" id="sigmaVal">1.00</span>
+        </div>
+        <input id="sigma" type="range" min="0.10" max="2.00" step="0.05" value="1.00" />
+        <span class="control-hint">Sets exact ERM overfitting floor R_ERM(n) &prop; &sigma;&sup2;/n</span>
+      </div>
+      <div class="control-item">
+        <div class="control-head">
+          <label for="tau">Hessian Heterogeneity (&tau;)</label>
+          <span class="control-val mono" id="tauVal">0.45</span>
+        </div>
+        <input id="tau" type="range" min="0.05" max="1.20" step="0.05" value="0.45" />
+        <span class="control-hint">Controls per-example curvature spread in SVRG/SAG variance</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <div class="legend">
+      <span class="legend-item" data-key="stream"><span class="swatch" style="background:var(--c-muon)"></span>Single-Pass Streaming SGD (n=&infin;)</span>
+      <span class="legend-item" data-key="fsgd"><span class="swatch" style="background:var(--c-gd)"></span>Multi-Epoch Finite-Sum SGD</span>
+      <span class="legend-item" data-key="svrg"><span class="swatch" style="background:var(--c-adam)"></span>SVRG (Snapshot Tax = n)</span>
+      <span class="legend-item" data-key="sag"><span class="swatch" style="background:var(--c-newton)"></span>SAG / SAGA (O(nd) Memory)</span>
+    </div>
+    <div class="badges">
+      <span class="badge badge-ok mono" id="epochsBadge">Epochs C/n = --</span>
+      <span class="badge badge-ok mono" id="winnerBadge">REGIME: --</span>
+    </div>
+  </div>
+
+  <section class="panels">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="panelATitle">Panel A: Population (Test) Risk vs. Gradient Evaluations c</h2>
+        <span class="panel-sub" id="hoverA">Hover across c = 0..C to inspect trajectories</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="budgetCanvas"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Panel B: Final Risk at Fixed Compute C as Dataset Size n &rarr; &infin;</h2>
+        <span class="panel-sub" id="hoverB">Click any n column to snap dataset size directly</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="horizonCanvas"></canvas></div>
+    </div>
+  </section>
+
+  <section class="readout-strip" id="readouts"></section>
+
+  <footer class="footer-note">
+    <span>Kernel: Exact 2-mode (&lambda;&#8321;=1.0, &lambda;&#8322;=0.05) Gauss-Markov ERM floor R_ERM(n) = (&sigma;&sup2;/2n)(1/&lambda;&#8321; + 1/&lambda;&#8322;) + exact SVRG/SAG/SGD variance recursions.</span>
+    <span class="mono" id="hashEcho"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const L1 = 1.0, L2 = 0.05;
+  const V1_0 = 4.0, V2_0 = 36.0;
+  const BATCH = 4;
+  const N_GRID = [20, 40, 80, 150, 300, 600, 1200, 2500, 5000, 15000, 50000, 100000];
+
+  const state = {
+    n: 200,
+    C: 1200,
+    sigma: 1.00,
+    tau: 0.45,
+    mode: "pop",
+    vis: { stream: true, fsgd: true, svrg: true, sag: true },
+    theme: "light",
+    hoverIdx: null,
+    hoverN: null,
+  };
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function ermFloor(n, sigma) {
+    return 0.5 * ((sigma * sigma) / n) * (1.0 / L1 + 1.0 / L2);
+  }
+
+  function simulateForN(n, C, sigma, tau) {
+    const s2 = sigma * sigma;
+    const t2 = tau * tau;
+    const erm1 = s2 / (n * L1 * L1);
+    const erm2 = s2 / (n * L2 * L2);
+    const nSteps = Math.floor(C / BATCH);
+    const evals = [];
+    for (let s = 0; s <= nSteps; s++) evals.push(s * BATCH);
+
+    // 1. Single-Pass Streaming SGD (fresh sample every step, WSD-style cooldown over last 25%)
+    const streamPop = [], streamEmp = [];
+    {
+      let v1 = V1_0, v2 = V2_0;
+      const lrPeak = 0.85;
+      const coolStart = Math.floor(0.75 * nSteps);
+      for (let s = 0; s <= nSteps; s++) {
+        const risk = 0.5 * (L1 * v1 + L2 * v2);
+        streamPop.push(risk);
+        streamEmp.push(risk);
+        if (s === nSteps) break;
+        let lr = lrPeak;
+        if (s >= coolStart) {
+          const prog = (s - coolStart) / Math.max(1, nSteps - coolStart);
+          lr = lrPeak * (0.04 + 0.96 * (1.0 - Math.sqrt(Math.min(1, prog))));
+        }
+        const noise = (s2 + t2 * (v1 + v2)) / BATCH;
+        v1 = Math.pow(1.0 - lr * L1, 2) * v1 + lr * lr * noise;
+        v2 = Math.pow(1.0 - lr * L2, 2) * v2 + lr * lr * noise;
+      }
+    }
+
+    // 2. Multi-Epoch Finite-Sum SGD (samples with replacement from n fixed points)
+    const fsgdPop = [], fsgdEmp = [];
+    {
+      let a1 = 1.0, a2 = 1.0;
+      let d1 = 0.0, d2 = 0.0;
+      const lrPeak = 0.85;
+      const coolStart = Math.floor(0.75 * nSteps);
+      const finiteFac = Math.max(0.0, 1.0 - 1.0 / n);
+      for (let s = 0; s <= nSteps; s++) {
+        const emp1 = a1 * a1 * (V1_0 + erm1) + d1;
+        const emp2 = a2 * a2 * (V2_0 + erm2) + d2;
+        const pop1 = a1 * a1 * V1_0 + Math.pow(1.0 - a1, 2) * erm1 + d1;
+        const pop2 = a2 * a2 * V2_0 + Math.pow(1.0 - a2, 2) * erm2 + d2;
+        fsgdEmp.push(0.5 * (L1 * emp1 + L2 * emp2));
+        fsgdPop.push(0.5 * (L1 * pop1 + L2 * pop2));
+        if (s === nSteps) break;
+        let lr = lrPeak;
+        if (s >= coolStart) {
+          const prog = (s - coolStart) / Math.max(1, nSteps - coolStart);
+          lr = lrPeak * (0.04 + 0.96 * (1.0 - Math.sqrt(Math.min(1, prog))));
+        }
+        const noise = (finiteFac / BATCH) * (s2 + t2 * (emp1 + emp2));
+        a1 *= (1.0 - lr * L1);
+        a2 *= (1.0 - lr * L2);
+        d1 = Math.pow(1.0 - lr * L1, 2) * d1 + lr * lr * noise;
+        d2 = Math.pow(1.0 - lr * L2, 2) * d2 + lr * lr * noise;
+      }
+    }
+
+    // 3. SVRG (Snapshot tax = n grad evals, then inner loop of m = n examples at 2 grad evals per sample)
+    const svrgPop = [], svrgEmp = [];
+    {
+      let a1 = 1.0, a2 = 1.0;
+      let d1 = 0.0, d2 = 0.0;
+      let snapA1 = 1.0, snapA2 = 1.0, snapD1 = 0.0, snapD2 = 0.0;
+      const lrVr = 0.65 / (1.0 + 0.5 * t2);
+      const innerEvals = 2 * n;
+      const epochEvals = n + innerEvals; // n snapshot + 2n inner evals
+      let phaseEvals = 0;
+
+      for (let s = 0; s <= nSteps; s++) {
+        const emp1 = a1 * a1 * (V1_0 + erm1) + d1;
+        const emp2 = a2 * a2 * (V2_0 + erm2) + d2;
+        const pop1 = a1 * a1 * V1_0 + Math.pow(1.0 - a1, 2) * erm1 + d1;
+        const pop2 = a2 * a2 * V2_0 + Math.pow(1.0 - a2, 2) * erm2 + d2;
+        svrgEmp.push(0.5 * (L1 * emp1 + L2 * emp2));
+        svrgPop.push(0.5 * (L1 * pop1 + L2 * pop2));
+        if (s === nSteps) break;
+
+        // Advance by BATCH gradient evaluations
+        const cStart = s * BATCH;
+        const cEnd = (s + 1) * BATCH;
+        // Count how many gradient evals fall in the active inner phase (outside the n-eval snapshot tax)
+        let innerBudget = 0;
+        let cur = cStart;
+        while (cur < cEnd) {
+          const inEpoch = cur % epochEvals;
+          if (inEpoch < n) {
+            // Paying full-gradient snapshot tax; capture snapshot at start of epoch
+            if (inEpoch === 0) {
+              snapA1 = a1; snapA2 = a2; snapD1 = d1; snapD2 = d2;
+            }
+            const remSnap = n - inEpoch;
+            const take = Math.min(cEnd - cur, remSnap);
+            cur += take;
+          } else {
+            const remInner = epochEvals - inEpoch;
+            const take = Math.min(cEnd - cur, remInner);
+            innerBudget += take;
+            cur += take;
+          }
+        }
+        // Each SVRG inner step of batch B costs 2*B grad evals
+        if (innerBudget > 0) {
+          const fracStep = innerBudget / (2.0 * BATCH);
+          const lr = lrVr * fracStep;
+          const dist1 = Math.pow(a1 - snapA1, 2) * (V1_0 + erm1) + d1 + snapD1;
+          const dist2 = Math.pow(a2 - snapA2, 2) * (V2_0 + erm2) + d2 + snapD2;
+          // Exact SVRG variance: additive noise sigma^2 cancels identically; only Hessian heterogeneity remains
+          const vrNoise = (t2 / BATCH) * (dist1 + dist2);
+          a1 *= (1.0 - lr * L1);
+          a2 *= (1.0 - lr * L2);
+          d1 = Math.pow(1.0 - lr * L1, 2) * d1 + lr * lr * vrNoise;
+          d2 = Math.pow(1.0 - lr * L2, 2) * d2 + lr * lr * vrNoise;
+        }
+        phaseEvals += BATCH;
+      }
+    }
+
+    // 4. SAG / SAGA (1 grad eval per sample, O(nd) gradient table; additive noise cancels only after table fills c >= n)
+    const sagPop = [], sagEmp = [];
+    {
+      let a1 = 1.0, a2 = 1.0;
+      let d1 = 0.0, d2 = 0.0;
+      const histA1 = [1.0], histA2 = [1.0], histD1 = [0.0], histD2 = [0.0];
+      const lrSag = 0.55 / (1.0 + 0.5 * t2);
+      const lagSteps = Math.max(1, Math.round(n / (2.0 * BATCH)));
+
+      for (let s = 0; s <= nSteps; s++) {
+        const emp1 = a1 * a1 * (V1_0 + erm1) + d1;
+        const emp2 = a2 * a2 * (V2_0 + erm2) + d2;
+        const pop1 = a1 * a1 * V1_0 + Math.pow(1.0 - a1, 2) * erm1 + d1;
+        const pop2 = a2 * a2 * V2_0 + Math.pow(1.0 - a2, 2) * erm2 + d2;
+        sagEmp.push(0.5 * (L1 * emp1 + L2 * emp2));
+        sagPop.push(0.5 * (L1 * pop1 + L2 * pop2));
+        if (s === nSteps) break;
+
+        const cNow = s * BATCH;
+        // Unseen table fraction: 1 - min(1, cNow / n) (first pass has zero variance reduction on fresh examples!)
+        const unseenFrac = Math.max(0.0, 1.0 - cNow / n);
+        const lagIdx = Math.max(0, histA1.length - 1 - lagSteps);
+        const lag1 = Math.pow(a1 - histA1[lagIdx], 2) * (V1_0 + erm1) + d1 + histD1[lagIdx];
+        const lag2 = Math.pow(a2 - histA2[lagIdx], 2) * (V2_0 + erm2) + d2 + histD2[lagIdx];
+
+        // During epoch 1, unseen examples contribute full s2 noise; after epoch 1, only table staleness t2 * lag remains
+        const sagNoise = (unseenFrac * s2 + (1.0 - unseenFrac) * t2 * (lag1 + lag2) + unseenFrac * t2 * (emp1 + emp2)) / BATCH;
+        a1 *= (1.0 - lrSag * L1);
+        a2 *= (1.0 - lrSag * L2);
+        d1 = Math.pow(1.0 - lrSag * L1, 2) * d1 + lrSag * lrSag * sagNoise;
+        d2 = Math.pow(1.0 - lrSag * L2, 2) * d2 + lrSag * lrSag * sagNoise;
+        histA1.push(a1); histA2.push(a2); histD1.push(d1); histD2.push(d2);
+      }
+    }
+
+    return {
+      evals,
+      erm: ermFloor(n, sigma),
+      pop: { stream: streamPop, fsgd: fsgdPop, svrg: svrgPop, sag: sagPop },
+      emp: { stream: streamEmp, fsgd: fsgdEmp, svrg: svrgEmp, sag: sagEmp },
+    };
+  }
+
+  function computeAll() {
+    const active = simulateForN(state.n, state.C, state.sigma, state.tau);
+    const frontier = N_GRID.map(nVal => {
+      const sim = simulateForN(nVal, state.C, state.sigma, state.tau);
+      const bag = state.mode === "pop" ? sim.pop : sim.emp;
+      const last = bag.stream.length - 1;
+      return {
+        n: nVal,
+        erm: sim.erm,
+        stream: bag.stream[last],
+        fsgd: bag.fsgd[last],
+        svrg: bag.svrg[last],
+        sag: bag.sag[last],
+      };
+    });
+    return { active, frontier };
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(200, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  const budgetCanvas = document.getElementById("budgetCanvas");
+  const horizonCanvas = document.getElementById("horizonCanvas");
+  let lastData = null;
+
+  function drawPanelA(data) {
+    const { ctx, w, h } = setupCanvas(budgetCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 54, padR = 18, padT = 20, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const yMin = -5, yMax = 1;
+
+    const toX = (c) => padL + (c / state.C) * pw;
+    const toY = (lv) => padT + ((yMax - Math.max(yMin, Math.min(yMax, lv))) / (yMax - yMin)) * ph;
+
+    // Shade Epoch 1 (c <= n)
+    const epoch1X = toX(Math.min(state.C, state.n));
+    ctx.fillStyle = cssVar("--cooldown-fill");
+    ctx.fillRect(padL, padT, epoch1X - padL, ph);
+    ctx.font = "600 10.5px ui-monospace, monospace";
+    ctx.fillStyle = cssVar("--c-muon");
+    ctx.textAlign = "left";
+    ctx.fillText(state.n >= state.C ? "Entire budget inside Epoch 1 (c < n)" : "Epoch 1 / SVRG snapshot tax (c <= n)", padL + 6, padT + 13);
+
+    ctx.strokeStyle = cssVar("--grid");
+    ctx.lineWidth = 1;
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = cssVar("--ink-dim");
+    for (let y = yMin; y <= yMax; y++) {
+      const py = toY(y);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText("1e" + y, padL - 7, py + 4);
+    }
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 4; i++) {
+      const cVal = Math.round((state.C * i) / 4);
+      const px = toX(cVal);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+      ctx.fillText(String(cVal), px, h - 14);
+    }
+    ctx.fillStyle = cssVar("--ink-muted");
+    ctx.fillText("Cumulative Gradient Evaluations c", padL + pw / 2, h - 2);
+
+    // ERM generalization floor line (population mode)
+    if (state.mode === "pop") {
+      const fy = toY(Math.log10(data.active.erm + 1e-10));
+      ctx.strokeStyle = cssVar("--c-ref");
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, fy); ctx.lineTo(w - padR, fy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = "right";
+      ctx.fillStyle = cssVar("--c-ref");
+      ctx.fillText("ERM Floor R_ERM(n) = " + data.active.erm.toExponential(1), w - padR - 4, Math.max(padT + 12, fy - 5));
+    }
+
+    const bag = state.mode === "pop" ? data.active.pop : data.active.emp;
+    const series = [
+      ["stream", cssVar("--c-muon"), 2.5],
+      ["fsgd", cssVar("--c-gd"), 2.1],
+      ["svrg", cssVar("--c-adam"), 2.3],
+      ["sag", cssVar("--c-newton"), 2.1],
+    ];
+    for (const [key, color, lw] of series) {
+      if (!state.vis[key]) continue;
+      const arr = bag[key];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const px = toX(data.active.evals[i]);
+        const py = toY(Math.log10(arr[i] + 1e-10));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    if (state.hoverIdx !== null) {
+      const idx = Math.min(state.hoverIdx, data.active.evals.length - 1);
+      const px = toX(data.active.evals[idx]);
+      ctx.strokeStyle = cssVar("--axis");
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+      ctx.setLineDash([]);
+      for (const [key, color] of series) {
+        if (!state.vis[key]) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(px, toY(Math.log10(bag[key][idx] + 1e-10)), 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function drawPanelB(data) {
+    const { ctx, w, h } = setupCanvas(horizonCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 54, padR = 18, padT = 22, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const logNMin = Math.log10(20), logNMax = 5.0;
+    const yMin = -5, yMax = 1;
+
+    const toX = (n) => padL + ((Math.log10(Math.max(20, n)) - logNMin) / (logNMax - logNMin)) * pw;
+    const toY = (lv) => padT + ((yMax - Math.max(yMin, Math.min(yMax, lv))) / (yMax - yMin)) * ph;
+
+    // Shade single-pass streaming regime n >= C
+    const xHoriz = toX(Math.max(20, Math.min(100000, state.C)));
+    ctx.fillStyle = cssVar("--cooldown-fill");
+    ctx.fillRect(xHoriz, padT, (w - padR) - xHoriz, ph);
+
+    ctx.strokeStyle = cssVar("--grid");
+    ctx.lineWidth = 1;
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = cssVar("--ink-dim");
+    for (let y = yMin; y <= yMax; y++) {
+      const py = toY(y);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText("1e" + y, padL - 7, py + 4);
+    }
+    ctx.textAlign = "center";
+    for (const nv of [20, 100, 1000, 10000, 100000]) {
+      const px = toX(nv);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+      ctx.fillText(nv >= 1000 ? (nv / 1000) + "k" : String(nv), px, h - 14);
+    }
+    ctx.fillStyle = cssVar("--ink-muted");
+    ctx.fillText("Dataset Size n (log10 scale)", padL + pw / 2, h - 2);
+
+    // Single-pass horizon line n = C
+    ctx.strokeStyle = cssVar("--c-muon");
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xHoriz, padT); ctx.lineTo(xHoriz, h - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = cssVar("--c-muon");
+    ctx.textAlign = "left";
+    ctx.fillText("Single-Pass Horizon n = C (" + state.C + ")", Math.min(w - padR - 175, xHoriz + 5), padT + 13);
+
+    // ERM floor curve in pop mode
+    if (state.mode === "pop") {
+      ctx.strokeStyle = cssVar("--c-ref");
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      data.frontier.forEach((p, i) => {
+        const px = toX(p.n), py = toY(Math.log10(p.erm + 1e-10));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const series = [
+      ["stream", cssVar("--c-muon"), 2.5],
+      ["fsgd", cssVar("--c-gd"), 2.1],
+      ["svrg", cssVar("--c-adam"), 2.3],
+      ["sag", cssVar("--c-newton"), 2.1],
+    ];
+    for (const [key, color, lw] of series) {
+      if (!state.vis[key]) continue;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      data.frontier.forEach((p, i) => {
+        const px = toX(p.n), py = toY(Math.log10(p[key] + 1e-10));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+
+    // Active n marker
+    const ax = toX(state.n);
+    ctx.strokeStyle = cssVar("--accent");
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(ax, padT); ctx.lineTo(ax, h - padB); ctx.stroke();
+
+    const bag = state.mode === "pop" ? data.active.pop : data.active.emp;
+    const lastIdx = bag.stream.length - 1;
+    for (const [key, color] of series) {
+      if (!state.vis[key]) continue;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(ax, toY(Math.log10(bag[key][lastIdx] + 1e-10)), 4.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function fmt(v) {
+    if (v < 1e-3) return v.toExponential(2);
+    return v.toFixed(4);
+  }
+
+  function updateUI(data) {
+    document.getElementById("nVal").textContent = state.n.toLocaleString();
+    document.getElementById("budgetVal").textContent = String(state.C);
+    document.getElementById("sigmaVal").textContent = state.sigma.toFixed(2);
+    document.getElementById("tauVal").textContent = state.tau.toFixed(2);
+
+    const mt = document.getElementById("modeToggle");
+    mt.textContent = "Metric: " + (state.mode === "pop" ? "Population (Test) Risk" : "Empirical (Train) Risk");
+    mt.classList.toggle("active", state.mode === "pop");
+    document.getElementById("panelATitle").textContent =
+      state.mode === "pop"
+        ? "Panel A: Population (Test) Risk vs. Gradient Evaluations c"
+        : "Panel A: Empirical (Train) Risk vs. Gradient Evaluations c";
+
+    const epochs = state.C / state.n;
+    const eb = document.getElementById("epochsBadge");
+    eb.className = "badge mono " + (epochs < 1.0 ? "badge-ok" : (epochs < 3.0 ? "badge-mid" : "badge-warn"));
+    eb.textContent = "Epochs C/n = " + epochs.toFixed(2) + (epochs < 1.0 ? " (SINGLE-PASS STREAM)" : " (MULTI-EPOCH)");
+
+    const wb = document.getElementById("winnerBadge");
+    if (state.n >= state.C) {
+      wb.className = "badge badge-ok mono";
+      wb.textContent = "STREAMING REGIME: SVRG takes 0 steps; Streaming SGD wins";
+    } else if (state.mode === "emp" && epochs >= 3.0) {
+      wb.className = "badge badge-mid mono";
+      wb.textContent = "FINITE-SUM TRAIN: SVRG/SAG achieve linear convergence";
+    } else {
+      wb.className = "badge badge-mid mono";
+      wb.textContent = "TRANSITION: ERM floor R_ERM(n) = " + data.active.erm.toExponential(2);
+    }
+
+    const bag = state.mode === "pop" ? data.active.pop : data.active.emp;
+    const idx = state.hoverIdx !== null ? Math.min(state.hoverIdx, data.active.evals.length - 1) : data.active.evals.length - 1;
+    const cNow = data.active.evals[idx];
+    document.getElementById("hoverA").textContent = "Inspecting c = " + cNow + " / " + state.C + " grad evals";
+
+    const cards = [
+      ["Single-Pass Streaming SGD", "var(--c-muon)", fmt(bag.stream[idx]), "Zero ERM overfitting; O(d) memory"],
+      ["Finite-Sum SGD (n=" + state.n + ")", "var(--c-gd)", fmt(bag.fsgd[idx]), "Bounded by ERM floor " + data.active.erm.toExponential(1)],
+      ["SVRG (Snapshot Tax = n)", "var(--c-adam)", fmt(bag.svrg[idx]), state.n >= state.C ? "STALLED: snapshot cost n >= C" : "Completed " + (state.C / (3 * state.n)).toFixed(2) + " outer epochs"],
+      ["SAG / SAGA (O(nd) RAM)", "var(--c-newton)", fmt(bag.sag[idx]), state.n >= state.C ? "Table never fills (epoch < 1)" : "Stores " + state.n + " gradient vectors"],
+    ];
+    document.getElementById("readouts").innerHTML = cards.map(([title, col, val, note]) => `
+      <div class="metric-box">
+        <div class="metric-label" style="color:${col}">${title}</div>
+        <div class="metric-value mono">${val}</div>
+        <div class="metric-note">${note}</div>
+      </div>
+    `).join("");
+  }
+
+  function serializeHash() {
+    const vis = ["stream", "fsgd", "svrg", "sag"].map(k => state.vis[k] ? "1" : "0").join("");
+    const hash = "#n=" + state.n
+      + "&C=" + state.C
+      + "&sigma=" + state.sigma.toFixed(2)
+      + "&tau=" + state.tau.toFixed(2)
+      + "&mode=" + state.mode
+      + "&vis=" + vis
+      + "&theme=" + state.theme;
+    document.getElementById("hashEcho").textContent = hash;
+    try { history.replaceState(null, "", hash); }
+    catch (_) { try { window.location.hash = hash; } catch (__) {} }
+  }
+
+  function parseHash() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    if (!raw) {
+      try {
+        const t = localStorage.getItem("gcl_opt_theme");
+        if (t === "light" || t === "dark") state.theme = t;
+      } catch (_) {}
+      return;
+    }
+    const p = new URLSearchParams(raw);
+    const num = (k, lo, hi, cur) => {
+      if (!p.has(k)) return cur;
+      const v = parseFloat(p.get(k));
+      return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : cur;
+    };
+    state.n = Math.round(num("n", 20, 100000, state.n));
+    state.C = Math.round(num("C", 300, 3000, state.C));
+    state.sigma = num("sigma", 0.1, 2.0, state.sigma);
+    state.tau = num("tau", 0.05, 1.2, state.tau);
+    if (p.get("mode") === "pop" || p.get("mode") === "emp") state.mode = p.get("mode");
+    if (p.has("vis") && p.get("vis").length === 4) {
+      const v = p.get("vis");
+      ["stream", "fsgd", "svrg", "sag"].forEach((k, i) => { state.vis[k] = v[i] === "1"; });
+    }
+    if (p.get("theme") === "light" || p.get("theme") === "dark") state.theme = p.get("theme");
+  }
+
+  function syncControlsFromState() {
+    document.getElementById("nExp").value = Math.log10(Math.max(20, state.n)).toFixed(2);
+    document.getElementById("budget").value = String(state.C);
+    document.getElementById("sigma").value = state.sigma.toFixed(2);
+    document.getElementById("tau").value = state.tau.toFixed(2);
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+    document.querySelectorAll(".legend-item").forEach(el => {
+      el.classList.toggle("off", !state.vis[el.dataset.key]);
+    });
+  }
+
+  function render(writeHash = true) {
+    lastData = computeAll();
+    drawPanelA(lastData);
+    drawPanelB(lastData);
+    updateUI(lastData);
+    if (writeHash) serializeHash();
+  }
+
+  document.getElementById("nExp").addEventListener("input", e => {
+    state.n = Math.max(20, Math.min(100000, Math.round(Math.pow(10, parseFloat(e.target.value)))));
+    render();
+  });
+  document.getElementById("budget").addEventListener("input", e => { state.C = parseInt(e.target.value, 10); render(); });
+  document.getElementById("sigma").addEventListener("input", e => { state.sigma = parseFloat(e.target.value); render(); });
+  document.getElementById("tau").addEventListener("input", e => { state.tau = parseFloat(e.target.value); render(); });
+  document.getElementById("modeToggle").addEventListener("click", () => {
+    state.mode = state.mode === "pop" ? "emp" : "pop";
+    render();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = btn.dataset.preset;
+      if (p === "finite") { state.n = 80; state.C = 1200; state.mode = "emp"; }
+      else if (p === "crossover") { state.n = state.C; state.mode = "pop"; }
+      else if (p === "stream") { state.n = 50000; state.C = 1200; state.mode = "pop"; }
+      syncControlsFromState(); render();
+    });
+  });
+
+  document.querySelectorAll(".legend-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const k = el.dataset.key;
+      state.vis[k] = !state.vis[k];
+      el.classList.toggle("off", !state.vis[k]);
+      render();
+    });
+  });
+
+  budgetCanvas.addEventListener("mousemove", e => {
+    if (!lastData) return;
+    const rect = budgetCanvas.getBoundingClientRect();
+    const padL = 54, padR = 18;
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+    state.hoverIdx = Math.round(frac * (lastData.active.evals.length - 1));
+    drawPanelA(lastData); updateUI(lastData);
+  });
+  budgetCanvas.addEventListener("mouseleave", () => {
+    state.hoverIdx = null;
+    if (lastData) { drawPanelA(lastData); updateUI(lastData); }
+  });
+
+  horizonCanvas.addEventListener("click", e => {
+    const rect = horizonCanvas.getBoundingClientRect();
+    const padL = 54, padR = 18;
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+    const logN = Math.log10(20) + frac * (5.0 - Math.log10(20));
+    state.n = Math.max(20, Math.min(100000, Math.round(Math.pow(10, logN))));
+    syncControlsFromState(); render();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("gcl_opt_theme", state.theme); } catch (_) {}
+    syncControlsFromState(); render();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", () => {
+    serializeHash();
+    const url = window.location.href;
+    const btn = document.getElementById("copyBtn");
+    const done = () => { btn.textContent = "Copied Link!"; setTimeout(() => { btn.textContent = "Copy Deep Link"; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+    } else {
+      fallbackCopy(url, done);
+    }
+  });
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); cb(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  window.addEventListener("hashchange", () => { parseHash(); syncControlsFromState(); render(false); });
+  window.addEventListener("resize", () => { if (lastData) { drawPanelA(lastData); drawPanelB(lastData); } });
+
+  parseHash();
+  syncControlsFromState();
+  render(true);
+})();
+</script>
+</body>
+</html>

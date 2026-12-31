@@ -1,0 +1,669 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "rotated_quadratic_45deg",
+  "title": "45-deg Rotated Anisotropic Quadratic (kappa=20, sigma=0.65)",
+  "architecture": "RotatedQuadraticModel(d=2, theta=45deg)",
+  "param_count": 2,
+  "batch_size": 8,
+  "total_steps": 40,
+  "seed": 2026,
+  "runs": {
+    "sgd": {
+      "optimizer": "sgd",
+      "lr": 0.14,
+      "config": {
+        "momentum": 0.0
+      },
+      "checkpoints": [
+        {
+          "step": 0,
+          "loss": 25.01,
+          "grad_norm": 22.018402,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0011,
+          "b_crit": 0.0011,
+          "grad_noise_trace": 0.51434,
+          "signal_to_noise": 7548.981977,
+          "step_alignment": 1.0,
+          "update_norm": 0.0,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 4,
+          "loss": 0.469201,
+          "grad_norm": 0.784292,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.4598,
+          "b_crit": 0.4598,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 17.39798,
+          "step_alignment": 1.0,
+          "update_norm": 0.22192,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 8,
+          "loss": 0.270838,
+          "grad_norm": 0.694866,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.5864,
+          "b_crit": 0.5864,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 13.643077,
+          "step_alignment": 1.0,
+          "update_norm": 0.089046,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 12,
+          "loss": 0.165323,
+          "grad_norm": 0.845207,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.5055,
+          "b_crit": 0.5055,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 15.82443,
+          "step_alignment": 1.0,
+          "update_norm": 0.14429,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 16,
+          "loss": 0.097005,
+          "grad_norm": 0.43654,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.1337,
+          "b_crit": 1.1337,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 7.056466,
+          "step_alignment": 1.0,
+          "update_norm": 0.021295,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 20,
+          "loss": 0.058233,
+          "grad_norm": 0.526717,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.0633,
+          "b_crit": 1.0633,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 7.524018,
+          "step_alignment": 1.0,
+          "update_norm": 0.070461,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 24,
+          "loss": 0.043126,
+          "grad_norm": 0.579847,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.0078,
+          "b_crit": 1.0078,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 7.937758,
+          "step_alignment": 1.0,
+          "update_norm": 0.044025,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 28,
+          "loss": 0.030121,
+          "grad_norm": 0.428947,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.4632,
+          "b_crit": 1.4632,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 5.467291,
+          "step_alignment": 1.0,
+          "update_norm": 0.061352,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 32,
+          "loss": 0.026546,
+          "grad_norm": 0.478198,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.3457,
+          "b_crit": 1.3457,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 5.945047,
+          "step_alignment": 1.0,
+          "update_norm": 0.051739,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 36,
+          "loss": 0.011109,
+          "grad_norm": 0.105439,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 3.452,
+          "b_crit": 3.452,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 2.317498,
+          "step_alignment": 1.0,
+          "update_norm": 0.079275,
+          "alpha_times_lmax": 1.4
+        },
+        {
+          "step": 40,
+          "loss": 0.009087,
+          "grad_norm": 0.147702,
+          "lr": 0.14,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 3.4205,
+          "b_crit": 3.4205,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 2.338818,
+          "step_alignment": 1.0,
+          "update_norm": 0.014994,
+          "alpha_times_lmax": 1.4
+        }
+      ]
+    },
+    "adamw": {
+      "optimizer": "adamw",
+      "lr": 0.18,
+      "config": {
+        "b1": 0.7,
+        "b2": 0.9,
+        "weight_decay": 0.0
+      },
+      "checkpoints": [
+        {
+          "step": 0,
+          "loss": 25.01,
+          "grad_norm": 22.018402,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0011,
+          "b_crit": 0.0011,
+          "grad_noise_trace": 0.51434,
+          "signal_to_noise": 7548.981977,
+          "step_alignment": 1.0,
+          "update_norm": 0.0,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 4,
+          "loss": 8.04442,
+          "grad_norm": 12.062946,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0035,
+          "b_crit": 0.0035,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 2272.408795,
+          "step_alignment": 0.998323,
+          "update_norm": 0.241771,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 8,
+          "loss": 1.472342,
+          "grad_norm": 3.782505,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0344,
+          "b_crit": 0.0344,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 232.226499,
+          "step_alignment": 0.989487,
+          "update_norm": 0.182117,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 12,
+          "loss": 0.802928,
+          "grad_norm": 1.355922,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.2084,
+          "b_crit": 0.2084,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 38.392394,
+          "step_alignment": -0.38542,
+          "update_norm": 0.076828,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 16,
+          "loss": 0.768578,
+          "grad_norm": 1.652737,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.1544,
+          "b_crit": 0.1544,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 51.820974,
+          "step_alignment": 0.85502,
+          "update_norm": 0.036644,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 20,
+          "loss": 0.558157,
+          "grad_norm": 0.754599,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.4598,
+          "b_crit": 0.4598,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 17.398309,
+          "step_alignment": 0.996115,
+          "update_norm": 0.050029,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 24,
+          "loss": 0.461203,
+          "grad_norm": 0.851192,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.4214,
+          "b_crit": 0.4214,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 18.984226,
+          "step_alignment": 0.978101,
+          "update_norm": 0.039474,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 28,
+          "loss": 0.356647,
+          "grad_norm": 0.603487,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.6293,
+          "b_crit": 0.6293,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 12.712179,
+          "step_alignment": 0.999863,
+          "update_norm": 0.045368,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 32,
+          "loss": 0.258359,
+          "grad_norm": 0.514687,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.7781,
+          "b_crit": 0.7781,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 10.281588,
+          "step_alignment": 0.703202,
+          "update_norm": 0.042157,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 36,
+          "loss": 0.183341,
+          "grad_norm": 0.472831,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.9095,
+          "b_crit": 0.9095,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 8.796235,
+          "step_alignment": 0.994163,
+          "update_norm": 0.051742,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 40,
+          "loss": 0.113752,
+          "grad_norm": 0.425988,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.1042,
+          "b_crit": 1.1042,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 7.24538,
+          "step_alignment": 0.560508,
+          "update_norm": 0.047767,
+          "alpha_times_lmax": 1.8
+        }
+      ]
+    },
+    "muon": {
+      "optimizer": "muon",
+      "lr": 0.18,
+      "config": {
+        "momentum": 0.7,
+        "ns_steps": 5
+      },
+      "checkpoints": [
+        {
+          "step": 0,
+          "loss": 25.01,
+          "grad_norm": 22.018402,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0011,
+          "b_crit": 0.0011,
+          "grad_noise_trace": 0.51434,
+          "signal_to_noise": 7548.981977,
+          "step_alignment": 1.0,
+          "update_norm": 0.0,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 4,
+          "loss": 11.744139,
+          "grad_norm": 14.833253,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0023,
+          "b_crit": 0.0023,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 3430.963722,
+          "step_alignment": 0.999983,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 8,
+          "loss": 3.647513,
+          "grad_norm": 7.668445,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.0087,
+          "b_crit": 0.0087,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 923.725546,
+          "step_alignment": 0.999546,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 12,
+          "loss": 0.689746,
+          "grad_norm": 0.945596,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.3452,
+          "b_crit": 0.3452,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 23.173228,
+          "step_alignment": 0.957161,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 16,
+          "loss": 0.895651,
+          "grad_norm": 3.09542,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.051,
+          "b_crit": 0.051,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 156.965254,
+          "step_alignment": 0.820958,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 20,
+          "loss": 0.40409,
+          "grad_norm": 2.121445,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.1063,
+          "b_crit": 0.1063,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 75.253617,
+          "step_alignment": 0.005025,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 24,
+          "loss": 0.029508,
+          "grad_norm": 0.216183,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 2.2745,
+          "b_crit": 2.2745,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 3.517251,
+          "step_alignment": 0.792059,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 28,
+          "loss": 0.018855,
+          "grad_norm": 0.576887,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.3927,
+          "b_crit": 1.3927,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 5.744121,
+          "step_alignment": 0.970634,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 32,
+          "loss": 0.005383,
+          "grad_norm": 0.244587,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 5.1786,
+          "b_crit": 5.1786,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 1.544808,
+          "step_alignment": 0.942047,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 36,
+          "loss": 0.049855,
+          "grad_norm": 0.855901,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 0.5884,
+          "b_crit": 0.5884,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 13.596504,
+          "step_alignment": 0.966514,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        },
+        {
+          "step": 40,
+          "loss": 0.009954,
+          "grad_norm": 0.438032,
+          "lr": 0.18,
+          "lambda_max": 10.0,
+          "top_eigenvalues": [
+            10.0,
+            0.5
+          ],
+          "effective_condition_spread": 20.0,
+          "b_simple": 1.8876,
+          "b_crit": 1.8876,
+          "grad_noise_trace": 0.514341,
+          "signal_to_noise": 4.238089,
+          "step_alignment": 0.660454,
+          "update_norm": 0.18,
+          "alpha_times_lmax": 1.8
+        }
+      ]
+    }
+  }
+}

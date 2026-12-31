@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gcl-opt-atlas"
+version = "0.1.0"
+description = "The Post-Rate Optimization Atlas — Executable Monograph & Interactive Lab Estate (GCL-OPT-2026)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+autopsy = [
+  "jax>=0.4.30",
+  "flax>=0.10.0",
+  "optax>=0.2.3",
+  "numpy>=1.26.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

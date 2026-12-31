@@ -1,0 +1,74 @@
+site_name: "GCL · Post-Rate Optimization Atlas"
+site_description: >-
+  Mechanistic Laws, Phase Transitions, and Geometry in Modern Deep Learning —
+  An interactive open-source monograph from Grand Challenge Labs (GCL-OPT-2026).
+site_url: https://grandchallenge.ai/OPTIMIZATION-ATLAS/
+repo_url: https://github.com/grandchallenge/OPTIMIZATION-ATLAS
+repo_name: grandchallenge/OPTIMIZATION-ATLAS
+edit_uri: edit/main/manuscript/
+copyright: "Grand Challenge Labs · Grand Challenge Technologies Ltd. · GCL-OPT-2026"
+
+docs_dir: docs
+site_dir: site
+strict: true
+
+nav:
+  - Atlas Home: index.md
+  - Monograph:
+      - "0. Two Cultures & The Phase Plane": chapters/00_two_cultures.md
+      - "1. The 2/L Cliff, (L0, L1) Smoothness & Clipping": chapters/01_local_smoothness_and_clipping.md
+      - "2. Critical Batch Size & WSD Phase Transitions": chapters/02_batch_size_and_wsd.md
+      - "3. Preconditioning Geometry: Adam, Rotation & Muon": chapters/03_geometry_adam_muon.md
+      - "4. Architecture as Preconditioning": chapters/04_architecture_as_preconditioning.md
+      - "5. Finite-Sum vs. Infinite-Stream Data": chapters/05_finite_sum_vs_streaming.md
+      - "6. The Post-Rate Manifesto & Autopsy Protocol": chapters/06_post_rate_manifesto.md
+  - Interactive Labs:
+      - "Atlas Portal (All 6 Labs)": labs/index.html
+      - "Lab 01: The 2/L Cliff & Clipping": labs/lab_01_cliff.html
+      - "Lab 02: Critical Batch Size & WSD": labs/lab_02_phase_wsd.html
+      - "Lab 03: Rotated Geometry & Muon": labs/lab_03_rotated_geometry.html
+      - "Lab 04: Architecture as Preconditioning": labs/lab_04_arch.html
+      - "Lab 05: Finite-Sum vs. Stream": labs/lab_05_stream.html
+      - "Lab 06: Empirical Telemetry Autopsy": labs/lab_06_autopsy.html
+  - Telemetry & Verification: telemetry.md
+
+theme:
+  name: material
+  language: en
+  logo: assets/grand-challenge-mark.svg
+  favicon: assets/grand-challenge-mark.svg
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - toc.follow
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_css:
+  - stylesheets/gcl-brand.css
+
+extra_javascript:
+  - javascripts/mkdocs-math.js

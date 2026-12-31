@@ -1,0 +1,174 @@
+/*
+ * Grand Challenge Labs (grandchallenge.ai) MkDocs Material visual language
+ * Harmonized with grandchallenge/MATH-PROGRAMME and grandchallenge.ai editorial broadsheet.
+ */
+
+:root {
+  --gcl-navy-950: #061224;
+  --gcl-navy-900: #081a31;
+  --gcl-navy-800: #102d4c;
+  --gcl-paper: #f8f7f2;
+  --gcl-paper-deep: #e9eeef;
+  --gcl-ink: #11151b;
+  --gcl-blue: #0647a6;
+  --gcl-gold-400: #d5ad55;
+  --gcl-gold-500: #b98a34;
+  --gcl-rule: #8f9495;
+  --gcl-border: #c2c4c3;
+  --gcl-muted: #495866;
+
+  --md-primary-fg-color: var(--gcl-navy-950);
+  --md-primary-fg-color--light: var(--gcl-navy-800);
+  --md-primary-fg-color--dark: #030b17;
+  --md-accent-fg-color: var(--gcl-gold-400);
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: var(--gcl-paper);
+  --md-default-fg-color: var(--gcl-ink);
+  --md-default-fg-color--light: var(--gcl-muted);
+  --md-typeset-a-color: var(--gcl-blue);
+  --md-code-bg-color: var(--gcl-paper-deep);
+  --md-footer-bg-color: var(--gcl-navy-950);
+  --md-footer-bg-color--dark: #030b17;
+}
+
+[data-md-color-scheme="slate"] {
+  --gcl-paper: #11151b;
+  --gcl-paper-deep: #1c232d;
+  --gcl-ink: #f3f1ea;
+  --gcl-blue: #7cb3ff;
+  --gcl-rule: #4c5866;
+  --gcl-border: #323c48;
+  --gcl-muted: #93a1b0;
+
+  --md-default-bg-color: #11151b;
+  --md-default-fg-color: #f3f1ea;
+  --md-default-fg-color--light: #93a1b0;
+  --md-typeset-a-color: #7cb3ff;
+  --md-code-bg-color: #1c232d;
+  --md-footer-bg-color: #030b17;
+  --md-primary-fg-color: #061224;
+  color-scheme: dark;
+}
+
+.md-header {
+  border-bottom: 2px solid var(--gcl-gold-400);
+}
+
+.md-header__title,
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.md-typeset h1 {
+  color: var(--gcl-ink);
+  border-bottom: 1px solid var(--gcl-rule);
+  padding-bottom: 0.45rem;
+}
+
+.md-typeset h2 {
+  color: var(--gcl-ink);
+  border-bottom: 1px solid var(--gcl-border);
+  padding-bottom: 0.25rem;
+}
+
+.md-typeset {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.62;
+}
+
+.md-typeset code,
+.md-typeset pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-footer {
+  background: var(--gcl-navy-950);
+  border-top: 3px solid var(--gcl-gold-400);
+}
+
+.md-footer-meta {
+  background: #030b17;
+}
+
+.gcl-kicker {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gcl-blue);
+  margin-bottom: 0.35rem;
+}
+
+.gcl-lab-embed {
+  margin: 1.4rem 0 1.8rem;
+  border-top: 1px solid var(--gcl-rule);
+  border-bottom: 1px solid var(--gcl-rule);
+  padding: 0.85rem 0;
+}
+
+.gcl-lab-embed__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.78rem;
+  color: var(--gcl-muted);
+}
+
+.gcl-lab-embed__cta {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid var(--gcl-blue);
+  border-radius: 5px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  color: var(--gcl-blue) !important;
+  text-decoration: none !important;
+}
+
+.gcl-lab-embed__cta:hover {
+  background: color-mix(in srgb, var(--gcl-blue) 12%, transparent);
+}
+
+.gcl-lab-embed iframe {
+  width: 100%;
+  height: 760px;
+  border: 1px solid var(--gcl-border);
+  background: var(--gcl-paper);
+  display: block;
+}
+
+.gcl-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  border-top: 1px solid var(--gcl-rule);
+  border-bottom: 1px solid var(--gcl-rule);
+  margin: 1.25rem 0;
+}
+
+.gcl-card {
+  padding: 1rem 1.1rem;
+  border-right: 1px solid var(--gcl-border);
+  border-bottom: 1px solid var(--gcl-border);
+}
+
+.gcl-card h3 {
+  margin: 0.25rem 0 0.4rem !important;
+  color: var(--gcl-blue);
+  font-size: 1.1rem;
+}
+
+.gcl-card p {
+  margin: 0 0 0.65rem;
+  font-size: 0.88rem;
+}

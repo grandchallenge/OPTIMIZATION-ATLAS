@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCL-OPT-2026 | The Post-Rate Optimization Atlas</title>
+<style>
+:root,
+[data-theme="light"] {
+  --paper: #f8f7f2;
+  --bg: #f8f7f2;
+  --bg-elev: #f8f7f2;
+  --bg-panel: #f8f7f2;
+  --bg-control: #e9eeef;
+  --canvas-border: #bac4c8;
+  --rule: #8f9495;
+  --border: #c2c4c3;
+  --border-strong: #8f9495;
+  --ink: #11151b;
+  --ink-muted: #3b4856;
+  --ink-dim: #495866;
+  --blue: #0647a6;
+  --accent: #0647a6;
+  --accent-soft: #e4ebf9;
+  --accent-border: #0647a6;
+  --mark: #174d8e;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+[data-theme="dark"] {
+  --paper: #11151b;
+  --bg: #11151b;
+  --bg-elev: #161c24;
+  --bg-panel: #161c24;
+  --bg-control: #1c232d;
+  --canvas-border: #3a4654;
+  --rule: #4c5866;
+  --border: #323c48;
+  --border-strong: #536172;
+  --ink: #f3f1ea;
+  --ink-muted: #b8c2cc;
+  --ink-dim: #93a1b0;
+  --blue: #7cb3ff;
+  --accent: #7cb3ff;
+  --accent-soft: rgba(124, 179, 255, 0.14);
+  --accent-border: #7cb3ff;
+  --mark: #7cb3ff;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.shell {
+  width: min(1400px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 0 0 44px;
+}
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 76px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.identity-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gcl-mark {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  color: var(--mark);
+}
+.identity {
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0;
+}
+.masthead-meta {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn-outline {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: 5px;
+  padding: 7px 14px;
+  background: transparent;
+}
+.btn-outline:hover {
+  background: var(--accent-soft);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px 40px;
+  padding: 34px 0 30px;
+  border-bottom: 1px solid var(--rule);
+  align-items: end;
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+}
+.eyebrow {
+  display: block;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.2vw, 58px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.hero-motto {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--accent);
+}
+.hero-copy p {
+  margin: 0 0 14px;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.stat-k {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
+.stat-v {
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 26px 0 16px;
+}
+.section-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.section-note {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.programme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 1040px) {
+  .programme-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .programme-grid { grid-template-columns: 1fr; }
+}
+.lab-card {
+  padding: 22px 22px 20px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: transparent;
+}
+.lab-card:nth-child(3n) { border-right: 0; }
+.lab-card:nth-last-child(-n+3) { border-bottom: 0; }
+@media (max-width: 1040px) {
+  .lab-card:nth-child(3n) { border-right: 1px solid var(--border); }
+  .lab-card:nth-child(2n) { border-right: 0; }
+  .lab-card:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
+  .lab-card:nth-last-child(-n+2) { border-bottom: 0; }
+}
+@media (max-width: 680px) {
+  .lab-card { border-right: 0 !important; border-bottom: 1px solid var(--border) !important; padding: 20px 0; }
+  .lab-card:last-child { border-bottom: 0 !important; }
+}
+.lab-tag {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-dim);
+}
+.lab-card h3 {
+  margin: 6px 0 8px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.lab-card p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: var(--ink);
+}
+.deep-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.card-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.launch-link {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.launch-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.card-kernel {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+.atlas-footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <div class="identity-wrap">
+      <svg class="gcl-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M12 1.2L14.1 9.9L22.8 12L14.1 14.1L12 22.8L9.9 14.1L1.2 12L9.9 9.9Z"/>
+        <circle cx="12" cy="12" r="2.2" fill="var(--bg)"/>
+      </svg>
+      <div>
+        <div class="identity">Grand Challenge Labs</div>
+        <div class="masthead-meta">SPEC-GCL-OPT-2026-01 &middot; Mathematical Research Estate</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-outline" href="lab_06_autopsy.html">Empirical Autopsy &rarr;</a>
+      <button class="btn" id="themeBtn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Executable Open-Source Monograph &middot; Release v1.0</span>
+      <h1>The Post-Rate Optimization Atlas</h1>
+      <p class="hero-motto">Two physical axes explain modern deep learning optimization.</p>
+    </div>
+    <div class="hero-copy">
+      <p>
+        Every instrument in this atlas executes exact closed-form recursions, deterministic discrete integrators,
+        live cyclic Jacobi eigensolvers, or real JAX/Flax NNX Hessian telemetry directly in your browser&mdash;with
+        zero external CDNs, zero mocked curves, and complete URL-hash reproducibility.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-k">Instruments</div>
+          <div class="stat-v mono">6 Interactive Labs</div>
+        </div>
+        <div>
+          <div class="stat-k">Monograph</div>
+          <div class="stat-v mono">7 MyST Chapters</div>
+        </div>
+        <div>
+          <div class="stat-k">Parity Suite</div>
+          <div class="stat-v mono">JAX HVP &amp; Golden</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Interactive Mathematical Instruments</h2>
+    <span class="section-note">Select a preset deep-link or open any full instrument directly over local file:/// or HTTP</span>
+  </div>
+
+  <section class="programme-grid">
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 01 &middot; Chapter 1</span>
+        <h3>The 2/L Cliff, (L&#8320;, L&#8321;) Smoothness &amp; Clipping</h3>
+        <p>
+          Exact 2D coupled quartic landscape with analytical local sharpness &lambda;_max(H(w)), contrasting
+          unclipped GD, gradient clipping (max_grad_norm = c), LR warmup, and the local 1/L(w_k) oracle across the 2/L frontier.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_01_cliff.html#eta=0.35&L0=2.00&L1=0.80&clip=2.50&warm=12">(L&#8320;, L&#8321;) Wall Blowup</a>
+          <a class="btn" href="lab_01_cliff.html#eta=1.05&L0=2.00&L1=0.00&clip=2.50&warm=12">Classic 2/L Cliff</a>
+          <a class="btn" href="lab_01_cliff.html#eta=0.92&L0=2.00&L1=0.60&clip=3.50&warm=15">Edge of Stability</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_01_cliff.html">Launch Lab 01 &rarr;</a>
+        <span class="card-kernel mono">2D Quartic + H(w)</span>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 02 &middot; Chapters 2 &amp; 6</span>
+        <h3>Critical Batch Size (B_crit) &amp; WSD Phase Transitions</h3>
+        <p>
+          Exact closed-form two-mode SGD variance recursion contrasting Constant LR, Cosine Annealing, and
+          Warmup-Stable-Decay alongside the exact single-step optimal compute frontier T(B) and E(B)/E_min.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_02_phase_wsd.html#B=16&alpha=1.20&sigma=1.00&cool=20">Default Sweet Spot</a>
+          <a class="btn" href="lab_02_phase_wsd.html#B=512&alpha=1.20&sigma=1.00&cool=20">Wasted Compute (B=512)</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_02_phase_wsd.html">Launch Lab 02 &rarr;</a>
+        <span class="card-kernel mono">Exact 2-Mode Recursion</span>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 03 &middot; Chapters 1, 3 &amp; 4</span>
+        <h3>Rotated Geometry, 2/L Cliff &amp; Stochastic Preconditioning</h3>
+        <p>
+          Eigenbasis-anchored anisotropic valley comparing GD/SGD, Axis-Aligned Adam, O(2)-equivariant
+          Spectral/Muon-style momentum, and Stochastic Newton across step size, rotation angle &theta;, and noise &sigma;.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_03_rotated_geometry.html#alphaL=2.10&theta=0&sigma=0.00">2.1/L Divergence Cliff</a>
+          <a class="btn" href="lab_03_rotated_geometry.html#alphaL=1.00&theta=45&sigma=0.00">45&deg; Rotation Trap</a>
+          <a class="btn" href="lab_03_rotated_geometry.html#alphaL=1.00&theta=30&sigma=0.85">Newton Noise Blowup</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_03_rotated_geometry.html">Launch Lab 03 &rarr;</a>
+        <span class="card-kernel mono">O(2)-Equivariant Kernel</span>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 04 &middot; Chapter 4</span>
+        <h3>Architecture as Preconditioning (&kappa; Collapse)</h3>
+        <p>
+          Exact depth-D Linear and SwiGLU chain spectral eigensolver toggling Skip Connections, Pre-RMSNorm,
+          and &mu;P width scaling to watch Gauss-Newton condition number &kappa; collapse live.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_04_arch.html#D=10&gain=1.25&width=4&act=linear&skip=0&norm=0&mup=0">Bare Deep Chain</a>
+          <a class="btn" href="lab_04_arch.html#D=10&gain=1.25&width=8&act=swiglu&skip=1&norm=1&mup=1">Pre-RMSNorm + Skip + &mu;P</a>
+          <a class="btn" href="lab_04_arch.html#D=8&gain=1.15&width=32&act=swiglu&skip=1&norm=1&mup=0">Wide 32x SP Drift</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_04_arch.html">Launch Lab 04 &rarr;</a>
+        <span class="card-kernel mono">Exact Jacobi GN Spectrum</span>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 05 &middot; Chapter 5</span>
+        <h3>Finite-Sum vs. Infinite-Stream Data</h3>
+        <p>
+          Exact Gauss-Markov ERM floor and variance recursions comparing multi-epoch SVRG and SAG/SAGA
+          against single-pass streaming SGD as dataset size n &rarr; &infin; at fixed compute budget C.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_05_stream.html#n=80&C=1200&sigma=1.00&tau=0.45&mode=emp">Classical Finite-Sum (n=80)</a>
+          <a class="btn" href="lab_05_stream.html#n=1200&C=1200&sigma=1.00&tau=0.45&mode=pop">Epoch-1 Crossover</a>
+          <a class="btn" href="lab_05_stream.html#n=50000&C=1200&sigma=1.00&tau=0.45&mode=pop">LLM Infinite Stream</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_05_stream.html">Launch Lab 05 &rarr;</a>
+        <span class="card-kernel mono">ERM vs. Streaming Risk</span>
+      </div>
+    </article>
+
+    <article class="lab-card">
+      <div>
+        <span class="lab-tag">Lab 06 &middot; Chapters 0 &amp; 6</span>
+        <h3>Empirical Telemetry Autopsy Viewer (JAX / Flax NNX)</h3>
+        <p>
+          Zero-network client-side JSON autopsy viewer bundling real JAX/Flax NNX HVP Lanczos sharpness,
+          B_simple noise scale, and step-alignment traces alongside drag-and-drop local file inspection.
+        </p>
+        <div class="deep-links">
+          <a class="btn" href="lab_06_autopsy.html#preset=rotated_quadratic_45deg&yAxis=stability&metric=loss_sharp">45&deg; Quadratic Trace</a>
+          <a class="btn" href="lab_06_autopsy.html#preset=micro_swiglu_mlp&yAxis=stability&metric=noise_scale">SwiGLU MLP Trace</a>
+          <a class="btn" href="lab_06_autopsy.html#preset=micro_swiglu_transformer&yAxis=stability&metric=loss_sharp">Micro-Transformer Trace</a>
+        </div>
+      </div>
+      <div class="card-foot">
+        <a class="launch-link" href="lab_06_autopsy.html">Launch Lab 06 &rarr;</a>
+        <span class="card-kernel mono">Schema v1.0.0 Overlay</span>
+      </div>
+    </article>
+  </section>
+
+  <footer class="atlas-footer">
+    <span>Grand Challenge Labs &middot; Artifact GCL-OPT-2026 &middot; Zero-Runtime-Dependency Archival Edition</span>
+    <span class="mono">grandchallenge.ai tokens &middot; WCAG AA verified (Light &amp; Dark)</span>
+  </footer>
+</div>
+<script>
+(() => {
+  let theme = "light";
+  try { const s = localStorage.getItem("gcl_opt_theme"); if (s === "light" || s === "dark") theme = s; } catch (_) {}
+  const btn = document.getElementById("themeBtn");
+  function apply() {
+    document.documentElement.setAttribute("data-theme", theme);
+    btn.textContent = theme === "light" ? "Dark Mode" : "Light Mode";
+  }
+  btn.addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("gcl_opt_theme", theme); } catch (_) {}
+    apply();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

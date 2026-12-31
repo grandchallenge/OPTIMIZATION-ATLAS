@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCL-OPT-2026 | Lab 06: Empirical Telemetry Autopsy Viewer</title>
+<style>
+:root,
+[data-theme="light"] {
+  --paper: #f8f7f2;
+  --bg: #f8f7f2;
+  --bg-elev: #f8f7f2;
+  --bg-panel: #f8f7f2;
+  --bg-control: #e9eeef;
+  --canvas-border: #bac4c8;
+  --rule: #8f9495;
+  --border: #c2c4c3;
+  --border-strong: #8f9495;
+  --ink: #11151b;
+  --ink-muted: #3b4856;
+  --ink-dim: #495866;
+  --blue: #0647a6;
+  --accent: #0647a6;
+  --accent-soft: #e4ebf9;
+  --accent-border: #0647a6;
+  --mark: #174d8e;
+  --c-gd: #0647a6;
+  --c-adam: #9a4d00;
+  --c-muon: #0c6b4d;
+  --c-newton: #a61c28;
+  --c-ref: #495866;
+  --grid: rgba(17, 21, 27, 0.09);
+  --contour: rgba(17, 21, 27, 0.18);
+  --axis: rgba(17, 21, 27, 0.34);
+  --cooldown-fill: rgba(12, 107, 77, 0.08);
+  --danger-fill: rgba(166, 28, 40, 0.08);
+  --warn-bg: #f5e2e4;
+  --warn-ink: #8e1520;
+  --ok-bg: #e2efe9;
+  --ok-ink: #09523b;
+  --mid-bg: #f4eadb;
+  --mid-ink: #7c3d00;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+[data-theme="dark"] {
+  --paper: #11151b;
+  --bg: #11151b;
+  --bg-elev: #161c24;
+  --bg-panel: #161c24;
+  --bg-control: #1c232d;
+  --canvas-border: #3a4654;
+  --rule: #4c5866;
+  --border: #323c48;
+  --border-strong: #536172;
+  --ink: #f3f1ea;
+  --ink-muted: #b8c2cc;
+  --ink-dim: #93a1b0;
+  --blue: #7cb3ff;
+  --accent: #7cb3ff;
+  --accent-soft: rgba(124, 179, 255, 0.14);
+  --accent-border: #7cb3ff;
+  --mark: #7cb3ff;
+  --c-gd: #7cb3ff;
+  --c-adam: #e6b15c;
+  --c-muon: #58c99d;
+  --c-newton: #ef7d85;
+  --c-ref: #9aa8b8;
+  --grid: rgba(243, 241, 234, 0.09);
+  --contour: rgba(243, 241, 234, 0.18);
+  --axis: rgba(243, 241, 234, 0.34);
+  --cooldown-fill: rgba(88, 201, 157, 0.10);
+  --danger-fill: rgba(239, 125, 133, 0.10);
+  --warn-bg: #2c1c20;
+  --warn-ink: #f69da4;
+  --ok-bg: #182b27;
+  --ok-ink: #7bdcb5;
+  --mid-bg: #2a241b;
+  --mid-ink: #f0c478;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --shadow: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.shell {
+  width: min(1400px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 16px 0 40px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.brand-kicker {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 400;
+}
+.brand-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.btn:active { transform: translateY(1px); }
+.btn.active {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.top-actions .btn {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  border-radius: 5px;
+}
+.top-actions a.btn {
+  color: var(--accent);
+  border-color: var(--accent);
+  border-width: 1.5px;
+  font-weight: 700;
+}
+.controls-card {
+  background: transparent;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  padding: 14px 0 16px;
+  margin-bottom: 16px;
+}
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.presets-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-right: 6px;
+}
+.sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 14px 22px;
+}
+.control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.control-val {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.control-hint {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.drop-zone {
+  border: 1px dashed var(--rule);
+  border-radius: 0;
+  padding: 10px 14px;
+  background: var(--bg-control);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-muted);
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.legend-item:hover { border-color: var(--accent); }
+.legend-item.off { opacity: 0.36; }
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+  display: inline-block;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: transparent; }
+.badge-mid { background: var(--mid-bg); color: var(--mid-ink); border-color: transparent; }
+.badge-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 960px) {
+  .panels { grid-template-columns: 1fr; }
+}
+.panel {
+  background: transparent;
+  border-top: 1px solid var(--rule);
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  padding: 12px 0 6px;
+  display: flex;
+  flex-direction: column;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.panel-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+.panel-sub {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 416px;
+  border: 1px solid var(--canvas-border);
+  background: var(--bg-control);
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 0;
+  background: var(--bg-control);
+}
+.readout-strip {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--border);
+}
+.metric-box {
+  background: transparent;
+  border-right: 1px solid var(--border);
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  border-radius: 0;
+  padding: 12px 14px;
+}
+.metric-box:last-child { border-right: 0; }
+.metric-label {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+.metric-value {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.metric-note {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.footer-note {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+#seriesCanvas { cursor: ew-resize; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-kicker">Grand Challenge Labs &middot; GCL-OPT-2026 &middot; Lab 06</span>
+      <h1 class="brand-title">Empirical Telemetry Autopsy Viewer (JAX / Flax NNX)</h1>
+      <span class="brand-sub" id="traceSubtitle">Overlaying measured HVP Lanczos sharpness, gradient noise scale B_simple, and step alignment onto the analytic phase plane</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="index.html">&larr; Atlas Portal</a>
+      <a class="btn" href="lab_05_stream.html">&larr; Lab 05: Finite-Sum vs. Stream</a>
+      <button class="btn" id="copyBtn" type="button">Copy Deep Link</button>
+      <button class="btn" id="themeBtn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="controls-card">
+    <div class="presets-row">
+      <span class="presets-label">Bundled JAX Traces</span>
+      <button class="btn preset-btn" data-preset="rotated_quadratic_45deg" type="button">45&deg; Rotated Quadratic</button>
+      <button class="btn preset-btn" data-preset="micro_swiglu_mlp" type="button">Micro SwiGLU MLP</button>
+      <button class="btn preset-btn" data-preset="micro_swiglu_transformer" type="button">Micro SwiGLU Transformer</button>
+    </div>
+    <div class="presets-row">
+      <span class="presets-label">Phase Plane Y-Axis</span>
+      <button class="btn yaxis-btn" data-yaxis="stability" type="button">Stability (&eta; &middot; &lambda;_max)</button>
+      <button class="btn yaxis-btn" data-yaxis="alignment" type="button">Step Alignment cos(&Delta;w, &minus;g)</button>
+      <button class="btn yaxis-btn" data-yaxis="spread" type="button">Condition Spread &kappa;_eff</button>
+      <span class="presets-label" style="margin-left:12px;">Telemetry Panel B</span>
+      <button class="btn metric-btn" data-metric="loss_sharp" type="button">Loss &amp; Sharpness</button>
+      <button class="btn metric-btn" data-metric="noise_scale" type="button">Noise Scale (B_simple)</button>
+      <button class="btn metric-btn" data-metric="align_norm" type="button">Alignment &amp; Update Norm</button>
+    </div>
+    <div class="drop-zone" id="dropZone">
+      <span id="dropStatus">Drop any local <span class="mono">opt_autopsy</span> JSON trace here (schema v1.0.0, 100% client-side, zero network calls)</span>
+      <label class="btn" style="margin:0;">
+        Load Local JSON File
+        <input id="fileInput" type="file" accept=".json,application/json" style="display:none;" />
+      </label>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <div class="legend" id="legend">
+      <span class="legend-item" data-key="sgd"><span class="swatch" style="background:var(--c-gd)"></span>SGD</span>
+      <span class="legend-item" data-key="adamw"><span class="swatch" style="background:var(--c-adam)"></span>AdamW</span>
+      <span class="legend-item" data-key="muon"><span class="swatch" style="background:var(--c-muon)"></span>Muon (Newton-Schulz)</span>
+    </div>
+    <div class="badges">
+      <span class="badge badge-ok mono" id="archBadge">Params: --</span>
+      <span class="badge badge-mid mono" id="schemaBadge">Schema v1.0.0</span>
+    </div>
+  </div>
+
+  <section class="panels">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Panel A: Analytic Phase-Plane Overlay (Measured Trajectories)</h2>
+        <span class="panel-sub">X: log&#8321;&#8320;(B / B_crit) &middot; Left = Noise-Dominated, Right = Gradient-Dominated</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="phaseCanvas"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="panelBTitle">Panel B: Measured Loss &amp; HVP Lanczos Sharpness (&lambda;_max)</h2>
+        <span class="panel-sub" id="hoverInfo">Hover across checkpoints to inspect exact telemetry</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="seriesCanvas"></canvas></div>
+    </div>
+  </section>
+
+  <section class="readout-strip" id="readouts"></section>
+
+  <footer class="footer-note">
+    <span>Source: Bundled verbatim from opt_autopsy/traces/*.json (JAX/Flax NNX HVP Lanczos + McCandlish B_simple) or local FileReader upload.</span>
+    <span class="mono" id="hashEcho"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const BUNDLED_TRACES = {"micro_swiglu_mlp":{"schema_version":"1.0.0","experiment_id":"micro_swiglu_mlp","title":"Pre-RMSNorm Residual SwiGLU MLP (Anisotropic Regression)","architecture":"MicroSwiGLUMLP(d_in=12, d_hidden=20, d_out=4)","param_count":928,"batch_size":16,"total_steps":50,"seed":2026,"runs":{"sgd":{"optimizer":"sgd","lr":0.12,"config":{"momentum":0.9},"checkpoints":[{"step":0,"loss":1.740556,"grad_norm":1.929279,"lr":0.12,"lambda_max":3.40888,"top_eigenvalues":[3.40888,2.888713,2.107547,2.015931,1.898608],"effective_condition_spread":1.7955,"b_simple":8.96,"b_crit":8.96,"grad_noise_trace":36.989327,"signal_to_noise":1.785718,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":0.409066},{"step":5,"loss":0.49992,"grad_norm":0.749128,"lr":0.12,"lambda_max":2.923487,"top_eigenvalues":[2.923487,2.612317,2.28556,2.120566,1.59813],"effective_condition_spread":1.8293,"b_simple":14.2933,"b_crit":14.2933,"grad_noise_trace":8.093513,"signal_to_noise":1.119403,"step_alignment":0.089026,"update_norm":0.479043,"alpha_times_lmax":0.350818},{"step":10,"loss":0.330988,"grad_norm":0.877407,"lr":0.12,"lambda_max":5.658644,"top_eigenvalues":[5.658644,4.06054,3.292018,3.163915,2.665],"effective_condition_spread":2.1233,"b_simple":10.8883,"b_crit":10.8883,"grad_noise_trace":7.831602,"signal_to_noise":1.469466,"step_alignment":0.431033,"update_norm":0.375369,"alpha_times_lmax":0.679037},{"step":15,"loss":0.260706,"grad_norm":1.113237,"lr":0.12,"lambda_max":8.198757,"top_eigenvalues":[8.198757,5.38268,4.510956,4.2215,3.701593],"effective_condition_spread":2.2149,"b_simple":6.5606,"b_crit":6.5606,"grad_noise_trace":10.471018,"signal_to_noise":2.438793,"step_alignment":0.590779,"update_norm":0.341127,"alpha_times_lmax":0.983851},{"step":20,"loss":0.19642,"grad_norm":0.983114,"lr":0.12,"lambda_max":8.750197,"top_eigenvalues":[8.750197,5.732481,4.575823,4.265141,4.135438],"effective_condition_spread":2.1159,"b_simple":5.9163,"b_crit":5.9163,"grad_noise_trace":7.741225,"signal_to_noise":2.704404,"step_alignment":0.4236,"update_norm":0.229497,"alpha_times_lmax":1.050024},{"step":25,"loss":0.118079,"grad_norm":0.795156,"lr":0.12,"lambda_max":8.040289,"top_eigenvalues":[8.040289,5.694375,4.434641,4.242857,3.711186],"effective_condition_spread":2.1665,"b_simple":9.3027,"b_crit":9.3027,"grad_noise_trace":6.550995,"signal_to_noise":1.719934,"step_alignment":0.816562,"update_norm":0.303747,"alpha_times_lmax":0.964835},{"step":30,"loss":0.142084,"grad_norm":1.009851,"lr":0.12,"lambda_max":7.310044,"top_eigenvalues":[7.310044,5.367148,4.330344,4.132915,3.165947],"effective_condition_spread":2.309,"b_simple":4.2281,"b_crit":4.2281,"grad_noise_trace":5.821074,"signal_to_noise":3.784192,"step_alignment":0.626749,"update_norm":0.211526,"alpha_times_lmax":0.877205},{"step":35,"loss":0.1335,"grad_norm":0.917611,"lr":0.12,"lambda_max":5.996219,"top_eigenvalues":[5.996219,4.837809,3.841933,3.66908,2.710489],"effective_condition_spread":2.2122,"b_simple":5.1097,"b_crit":5.1097,"grad_noise_trace":4.724489,"signal_to_noise":3.131276,"step_alignment":0.523278,"update_norm":0.173572,"alpha_times_lmax":0.719546},{"step":40,"loss":0.177637,"grad_norm":1.116954,"lr":0.12,"lambda_max":4.883058,"top_eigenvalues":[4.883058,4.293953,3.255379,3.154833,2.324234],"effective_condition_spread":2.1009,"b_simple":5.7452,"b_crit":5.7452,"grad_noise_trace":8.93888,"signal_to_noise":2.784938,"step_alignment":-0.401733,"update_norm":0.147935,"alpha_times_lmax":0.585967},{"step":45,"loss":0.143997,"grad_norm":0.985676,"lr":0.12,"lambda_max":4.459861,"top_eigenvalues":[4.459861,3.962084,2.945823,2.774513,1.980935],"effective_condition_spread":2.2514,"b_simple":4.669,"b_crit":4.669,"grad_noise_trace":5.601275,"signal_to_noise":3.42687,"step_alignment":0.060089,"update_norm":0.146125,"alpha_times_lmax":0.535183},{"step":50,"loss":0.114754,"grad_norm":0.60639,"lr":0.12,"lambda_max":3.258487,"top_eigenvalues":[3.258487,2.550813,2.346475,2.127735,1.743656],"effective_condition_spread":1.8688,"b_simple":6.1324,"b_crit":6.1324,"grad_noise_trace":2.825513,"signal_to_noise":2.609075,"step_alignment":0.322053,"update_norm":0.119046,"alpha_times_lmax":0.391018}]},"adamw":{"optimizer":"adamw","lr":0.03,"config":{"b1":0.9,"b2":0.999,"weight_decay":0.01},"checkpoints":[{"step":0,"loss":1.740556,"grad_norm":1.929279,"lr":0.03,"lambda_max":3.40888,"top_eigenvalues":[3.40888,2.888713,2.107547,2.015931,1.898608],"effective_condition_spread":1.7955,"b_simple":8.96,"b_crit":8.96,"grad_noise_trace":36.989327,"signal_to_noise":1.785718,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":0.102266},{"step":5,"loss":0.472452,"grad_norm":0.545166,"lr":0.03,"lambda_max":2.890935,"top_eigenvalues":[2.890935,2.717865,2.084785,1.829811,1.569186],"effective_condition_spread":1.8423,"b_simple":31.1286,"b_crit":31.1286,"grad_noise_trace":7.827103,"signal_to_noise":0.513997,"step_alignment":0.340447,"update_norm":0.444125,"alpha_times_lmax":0.086728},{"step":10,"loss":0.243238,"grad_norm":0.442125,"lr":0.03,"lambda_max":3.2618,"top_eigenvalues":[3.2618,2.779463,2.191457,2.138687,2.098168],"effective_condition_spread":1.5546,"b_simple":23.0945,"b_crit":23.0945,"grad_noise_trace":4.916083,"signal_to_noise":0.692805,"step_alignment":0.324823,"update_norm":0.317521,"alpha_times_lmax":0.097854},{"step":15,"loss":0.157068,"grad_norm":0.415637,"lr":0.03,"lambda_max":3.048187,"top_eigenvalues":[3.048187,2.735343,2.339072,2.05126,1.925081],"effective_condition_spread":1.5834,"b_simple":16.7801,"b_crit":16.7801,"grad_noise_trace":3.347028,"signal_to_noise":0.95351,"step_alignment":0.284861,"update_norm":0.284136,"alpha_times_lmax":0.091446},{"step":20,"loss":0.09842,"grad_norm":0.270051,"lr":0.03,"lambda_max":3.145071,"top_eigenvalues":[3.145071,2.550885,2.327385,2.06895,1.820658],"effective_condition_spread":1.7274,"b_simple":27.493,"b_crit":27.493,"grad_noise_trace":1.493377,"signal_to_noise":0.581967,"step_alignment":0.110991,"update_norm":0.202614,"alpha_times_lmax":0.094352},{"step":25,"loss":0.069781,"grad_norm":0.253581,"lr":0.03,"lambda_max":3.417407,"top_eigenvalues":[3.417407,2.657279,2.479033,2.214539,2.001941],"effective_condition_spread":1.707,"b_simple":19.5516,"b_crit":19.5516,"grad_noise_trace":1.247715,"signal_to_noise":0.818348,"step_alignment":0.249407,"update_norm":0.162622,"alpha_times_lmax":0.102522},{"step":30,"loss":0.048162,"grad_norm":0.191727,"lr":0.03,"lambda_max":3.492702,"top_eigenvalues":[3.492702,2.735677,2.520942,2.257011,2.045235],"effective_condition_spread":1.7077,"b_simple":31.4975,"b_crit":31.4975,"grad_noise_trace":0.91526,"signal_to_noise":0.507977,"step_alignment":0.239226,"update_norm":0.131121,"alpha_times_lmax":0.104781},{"step":35,"loss":0.037124,"grad_norm":0.199314,"lr":0.03,"lambda_max":3.536825,"top_eigenvalues":[3.536825,2.788818,2.595117,2.348504,1.972861],"effective_condition_spread":1.7927,"b_simple":19.9069,"b_crit":19.9069,"grad_noise_trace":0.793958,"signal_to_noise":0.803743,"step_alignment":0.235986,"update_norm":0.117553,"alpha_times_lmax":0.106105},{"step":40,"loss":0.03009,"grad_norm":0.216548,"lr":0.03,"lambda_max":3.362496,"top_eigenvalues":[3.362496,2.793726,2.534776,2.273546,1.952634],"effective_condition_spread":1.722,"b_simple":12.131,"b_crit":12.131,"grad_noise_trace":0.57643,"signal_to_noise":1.318936,"step_alignment":0.096325,"update_norm":0.10902,"alpha_times_lmax":0.100875},{"step":45,"loss":0.022097,"grad_norm":0.141518,"lr":0.03,"lambda_max":3.466609,"top_eigenvalues":[3.466609,2.926012,2.615956,2.369221,1.938486],"effective_condition_spread":1.7883,"b_simple":17.1838,"b_crit":17.1838,"grad_noise_trace":0.37597,"signal_to_noise":0.93111,"step_alignment":0.274104,"update_norm":0.099825,"alpha_times_lmax":0.103998},{"step":50,"loss":0.019973,"grad_norm":0.184627,"lr":0.03,"lambda_max":3.539722,"top_eigenvalues":[3.539722,2.992051,2.730099,2.463045,1.920624],"effective_condition_spread":1.843,"b_simple":14.3541,"b_crit":14.3541,"grad_noise_trace":0.445999,"signal_to_noise":1.114664,"step_alignment":0.202162,"update_norm":0.085609,"alpha_times_lmax":0.106192}]},"muon":{"optimizer":"muon","lr":0.03,"config":{"momentum":0.85,"weight_decay":0.01,"ns_steps":5},"checkpoints":[{"step":0,"loss":1.740556,"grad_norm":1.929279,"lr":0.03,"lambda_max":3.40888,"top_eigenvalues":[3.40888,2.888713,2.107547,2.015931,1.898608],"effective_condition_spread":1.7955,"b_simple":8.96,"b_crit":8.96,"grad_noise_trace":36.989327,"signal_to_noise":1.785718,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":0.102266},{"step":5,"loss":1.105313,"grad_norm":1.213177,"lr":0.03,"lambda_max":2.421803,"top_eigenvalues":[2.421803,2.206216,1.733826,1.539778,1.378954],"effective_condition_spread":1.7563,"b_simple":11.3664,"b_crit":11.3664,"grad_noise_trace":18.107256,"signal_to_noise":1.407652,"step_alignment":0.428171,"update_norm":0.214211,"alpha_times_lmax":0.072654},{"step":10,"loss":0.695558,"grad_norm":0.758232,"lr":0.03,"lambda_max":2.339153,"top_eigenvalues":[2.339153,1.942578,1.481013,1.352143,1.208313],"effective_condition_spread":1.9359,"b_simple":16.919,"b_crit":16.919,"grad_noise_trace":10.257241,"signal_to_noise":0.94568,"step_alignment":0.410745,"update_norm":0.216464,"alpha_times_lmax":0.070175},{"step":15,"loss":0.479666,"grad_norm":0.563369,"lr":0.03,"lambda_max":2.690543,"top_eigenvalues":[2.690543,1.824115,1.79337,1.559107,1.426283],"effective_condition_spread":1.8864,"b_simple":23.195,"b_crit":23.195,"grad_noise_trace":6.718588,"signal_to_noise":0.689804,"step_alignment":0.310782,"update_norm":0.215612,"alpha_times_lmax":0.080716},{"step":20,"loss":0.326399,"grad_norm":0.481453,"lr":0.03,"lambda_max":3.007657,"top_eigenvalues":[3.007657,2.097259,1.852245,1.69547,1.607036],"effective_condition_spread":1.8716,"b_simple":24.624,"b_crit":24.624,"grad_noise_trace":4.954391,"signal_to_noise":0.649771,"step_alignment":0.253114,"update_norm":0.225232,"alpha_times_lmax":0.09023},{"step":25,"loss":0.204115,"grad_norm":0.34852,"lr":0.03,"lambda_max":3.074401,"top_eigenvalues":[3.074401,2.165953,1.948266,1.567373,1.454156],"effective_condition_spread":2.1142,"b_simple":38.255,"b_crit":38.255,"grad_noise_trace":3.677611,"signal_to_noise":0.418246,"step_alignment":0.328678,"update_norm":0.224036,"alpha_times_lmax":0.092232},{"step":30,"loss":0.134605,"grad_norm":0.315809,"lr":0.03,"lambda_max":3.011375,"top_eigenvalues":[3.011375,2.10272,2.00448,1.638352,1.46387],"effective_condition_spread":2.0571,"b_simple":26.3602,"b_crit":26.3602,"grad_noise_trace":2.603757,"signal_to_noise":0.606976,"step_alignment":0.261523,"update_norm":0.226777,"alpha_times_lmax":0.090341},{"step":35,"loss":0.091937,"grad_norm":0.281296,"lr":0.03,"lambda_max":3.311958,"top_eigenvalues":[3.311958,2.317876,2.134639,1.887286,1.604962],"effective_condition_spread":2.0636,"b_simple":33.0091,"b_crit":33.0091,"grad_noise_trace":2.344016,"signal_to_noise":0.484714,"step_alignment":0.278237,"update_norm":0.229257,"alpha_times_lmax":0.099359},{"step":40,"loss":0.06783,"grad_norm":0.310811,"lr":0.03,"lambda_max":3.079437,"top_eigenvalues":[3.079437,2.505656,2.173809,2.036545,1.609776],"effective_condition_spread":1.913,"b_simple":20.2075,"b_crit":20.2075,"grad_noise_trace":1.502119,"signal_to_noise":0.791786,"step_alignment":0.178925,"update_norm":0.221055,"alpha_times_lmax":0.092383},{"step":45,"loss":0.038008,"grad_norm":0.240304,"lr":0.03,"lambda_max":3.409514,"top_eigenvalues":[3.409514,2.49385,2.095999,2.050723,1.584676],"effective_condition_spread":2.1516,"b_simple":11.0515,"b_crit":11.0515,"grad_noise_trace":0.926838,"signal_to_noise":1.44777,"step_alignment":0.25506,"update_norm":0.232314,"alpha_times_lmax":0.102285},{"step":50,"loss":0.032454,"grad_norm":0.222775,"lr":0.03,"lambda_max":3.208972,"top_eigenvalues":[3.208972,2.7529,2.227908,1.93302,1.649711],"effective_condition_spread":1.9452,"b_simple":12.5211,"b_crit":12.5211,"grad_noise_trace":0.690611,"signal_to_noise":1.277842,"step_alignment":0.17803,"update_norm":0.239943,"alpha_times_lmax":0.096269}]}}},"micro_swiglu_transformer":{"schema_version":"1.0.0","experiment_id":"micro_swiglu_transformer","title":"1-Layer Pre-RMSNorm SwiGLU Micro-Transformer (Next-Token Prediction)","architecture":"MicroSwiGLUTransformer(V=12, d=12, ff=16, H=2, T=6)","param_count":1548,"batch_size":16,"total_steps":40,"seed":2026,"runs":{"sgd":{"optimizer":"sgd","lr":0.35,"config":{"momentum":0.9},"checkpoints":[{"step":0,"loss":2.888339,"grad_norm":1.324779,"lr":0.35,"lambda_max":4.284688,"top_eigenvalues":[4.284688,3.509696,3.107456,2.72353,2.547108],"effective_condition_spread":1.6822,"b_simple":14.7843,"b_crit":14.7843,"grad_noise_trace":19.837101,"signal_to_noise":1.082228,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":1.499641},{"step":5,"loss":2.140186,"grad_norm":0.556452,"lr":0.35,"lambda_max":2.032857,"top_eigenvalues":[2.032857,1.910134,1.377634,1.267599,1.182563],"effective_condition_spread":1.719,"b_simple":23.967,"b_crit":23.967,"grad_noise_trace":4.949685,"signal_to_noise":0.667585,"step_alignment":0.363846,"update_norm":0.727759,"alpha_times_lmax":0.7115},{"step":10,"loss":1.67015,"grad_norm":0.402233,"lr":0.35,"lambda_max":2.223421,"top_eigenvalues":[2.223421,1.732452,1.280929,1.186239,1.085275],"effective_condition_spread":2.0487,"b_simple":52.8321,"b_crit":52.8321,"grad_noise_trace":4.069082,"signal_to_noise":0.302846,"step_alignment":0.431575,"update_norm":0.681087,"alpha_times_lmax":0.778197},{"step":15,"loss":1.680239,"grad_norm":0.898829,"lr":0.35,"lambda_max":3.989563,"top_eigenvalues":[3.989563,2.826941,2.465735,2.028322,1.477512],"effective_condition_spread":2.7002,"b_simple":11.2376,"b_crit":11.2376,"grad_noise_trace":7.356516,"signal_to_noise":1.423788,"step_alignment":0.353652,"update_norm":0.635449,"alpha_times_lmax":1.396347},{"step":20,"loss":1.630992,"grad_norm":0.557407,"lr":0.35,"lambda_max":1.466238,"top_eigenvalues":[1.466238,1.276159,1.033477,0.948752,0.878914],"effective_condition_spread":1.6682,"b_simple":13.4945,"b_crit":13.4945,"grad_noise_trace":3.272703,"signal_to_noise":1.185667,"step_alignment":0.561,"update_norm":0.646038,"alpha_times_lmax":0.513183},{"step":25,"loss":1.457996,"grad_norm":0.276544,"lr":0.35,"lambda_max":1.258649,"top_eigenvalues":[1.258649,1.169081,0.742184,0.708855,0.624826],"effective_condition_spread":2.0144,"b_simple":79.8188,"b_crit":79.8188,"grad_noise_trace":2.292352,"signal_to_noise":0.200454,"step_alignment":0.527938,"update_norm":0.519976,"alpha_times_lmax":0.440527},{"step":30,"loss":1.401843,"grad_norm":0.259878,"lr":0.35,"lambda_max":1.01886,"top_eigenvalues":[1.01886,0.8566,0.776026,0.649984,0.53585],"effective_condition_spread":1.9014,"b_simple":114.181,"b_crit":114.181,"grad_noise_trace":2.282308,"signal_to_noise":0.140128,"step_alignment":0.501944,"update_norm":0.472832,"alpha_times_lmax":0.356601},{"step":35,"loss":1.364432,"grad_norm":0.280064,"lr":0.35,"lambda_max":1.30918,"top_eigenvalues":[1.30918,1.104249,1.079722,0.865341,0.65299],"effective_condition_spread":2.0049,"b_simple":118.4136,"b_crit":118.4136,"grad_noise_trace":2.678981,"signal_to_noise":0.13512,"step_alignment":0.47832,"update_norm":0.365099,"alpha_times_lmax":0.458213},{"step":40,"loss":1.435381,"grad_norm":0.591501,"lr":0.35,"lambda_max":1.662153,"top_eigenvalues":[1.662153,1.501461,1.234548,1.118395,0.908105],"effective_condition_spread":1.8304,"b_simple":16.3214,"b_crit":16.3214,"grad_noise_trace":4.261412,"signal_to_noise":0.98031,"step_alignment":0.381303,"update_norm":0.37657,"alpha_times_lmax":0.581754}]},"adamw":{"optimizer":"adamw","lr":0.04,"config":{"b1":0.9,"b2":0.95,"weight_decay":0.01},"checkpoints":[{"step":0,"loss":2.888339,"grad_norm":1.324779,"lr":0.04,"lambda_max":4.284688,"top_eigenvalues":[4.284688,3.509696,3.107456,2.72353,2.547108],"effective_condition_spread":1.6822,"b_simple":14.7843,"b_crit":14.7843,"grad_noise_trace":19.837101,"signal_to_noise":1.082228,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":0.171388},{"step":5,"loss":2.090878,"grad_norm":0.609632,"lr":0.04,"lambda_max":2.84065,"top_eigenvalues":[2.84065,2.330872,1.887031,1.701539,1.543369],"effective_condition_spread":1.8406,"b_simple":28.0321,"b_crit":28.0321,"grad_noise_trace":6.577114,"signal_to_noise":0.570775,"step_alignment":0.419702,"update_norm":0.740477,"alpha_times_lmax":0.113626},{"step":10,"loss":1.732106,"grad_norm":0.528707,"lr":0.04,"lambda_max":2.804495,"top_eigenvalues":[2.804495,2.112445,1.643204,1.573575,1.240055],"effective_condition_spread":2.2616,"b_simple":38.6293,"b_crit":38.6293,"grad_noise_trace":5.983056,"signal_to_noise":0.414194,"step_alignment":0.363658,"update_norm":0.554387,"alpha_times_lmax":0.11218},{"step":15,"loss":1.592188,"grad_norm":0.653754,"lr":0.04,"lambda_max":2.634353,"top_eigenvalues":[2.634353,1.975291,1.793851,1.61221,1.282965],"effective_condition_spread":2.0533,"b_simple":21.5809,"b_crit":21.5809,"grad_noise_trace":6.362803,"signal_to_noise":0.741398,"step_alignment":0.383389,"update_norm":0.508941,"alpha_times_lmax":0.105374},{"step":20,"loss":1.449786,"grad_norm":0.553827,"lr":0.04,"lambda_max":15.005419,"top_eigenvalues":[15.005419,4.791336,2.255471,1.933707,1.565122],"effective_condition_spread":9.5874,"b_simple":41.3607,"b_crit":41.3607,"grad_noise_trace":6.814442,"signal_to_noise":0.386841,"step_alignment":0.363519,"update_norm":0.397608,"alpha_times_lmax":0.600217},{"step":25,"loss":1.401458,"grad_norm":0.40004,"lr":0.04,"lambda_max":2.392531,"top_eigenvalues":[2.392531,1.849866,1.666835,1.586695,1.266756],"effective_condition_spread":1.8887,"b_simple":112.1636,"b_crit":112.1636,"grad_noise_trace":5.379435,"signal_to_noise":0.142649,"step_alignment":0.432212,"update_norm":0.382301,"alpha_times_lmax":0.095701},{"step":30,"loss":1.383441,"grad_norm":0.503218,"lr":0.04,"lambda_max":3.054949,"top_eigenvalues":[3.054949,1.786988,1.538161,1.463428,1.219321],"effective_condition_spread":2.5055,"b_simple":45.0985,"b_crit":45.0985,"grad_noise_trace":5.888061,"signal_to_noise":0.354779,"step_alignment":0.422428,"update_norm":0.355697,"alpha_times_lmax":0.122198},{"step":35,"loss":1.36027,"grad_norm":0.430791,"lr":0.04,"lambda_max":1.924303,"top_eigenvalues":[1.924303,1.697843,1.424411,1.211249,1.140175],"effective_condition_spread":1.6877,"b_simple":64.6812,"b_crit":64.6812,"grad_noise_trace":5.113299,"signal_to_noise":0.247367,"step_alignment":0.297288,"update_norm":0.301434,"alpha_times_lmax":0.076972},{"step":40,"loss":1.320038,"grad_norm":0.402813,"lr":0.04,"lambda_max":2.625717,"top_eigenvalues":[2.625717,1.914479,1.431868,1.339979,1.236126],"effective_condition_spread":2.1241,"b_simple":128.0182,"b_crit":128.0182,"grad_noise_trace":5.664497,"signal_to_noise":0.124982,"step_alignment":0.31146,"update_norm":0.338646,"alpha_times_lmax":0.105029}]},"muon":{"optimizer":"muon","lr":0.05,"config":{"momentum":0.85,"weight_decay":0.01,"ns_steps":5},"checkpoints":[{"step":0,"loss":2.888339,"grad_norm":1.324779,"lr":0.05,"lambda_max":4.284688,"top_eigenvalues":[4.284688,3.509696,3.107456,2.72353,2.547108],"effective_condition_spread":1.6822,"b_simple":14.7843,"b_crit":14.7843,"grad_noise_trace":19.837101,"signal_to_noise":1.082228,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":0.214234},{"step":5,"loss":2.177099,"grad_norm":0.568057,"lr":0.05,"lambda_max":3.945898,"top_eigenvalues":[3.945898,2.726589,2.322078,2.139131,1.905417],"effective_condition_spread":2.0709,"b_simple":58.9468,"b_crit":58.9468,"grad_noise_trace":8.537256,"signal_to_noise":0.271431,"step_alignment":0.463848,"update_norm":0.44471,"alpha_times_lmax":0.197295},{"step":10,"loss":1.910361,"grad_norm":0.498123,"lr":0.05,"lambda_max":3.25834,"top_eigenvalues":[3.25834,2.804818,2.271232,1.938481,1.705201],"effective_condition_spread":1.9108,"b_simple":52.6109,"b_crit":52.6109,"grad_noise_trace":6.227949,"signal_to_noise":0.30412,"step_alignment":0.4283,"update_norm":0.436406,"alpha_times_lmax":0.162917},{"step":15,"loss":1.7579,"grad_norm":0.570613,"lr":0.05,"lambda_max":3.219434,"top_eigenvalues":[3.219434,2.09651,1.89102,1.79464,1.687453],"effective_condition_spread":1.9079,"b_simple":40.7189,"b_crit":40.7189,"grad_noise_trace":7.173063,"signal_to_noise":0.392938,"step_alignment":0.405812,"update_norm":0.437299,"alpha_times_lmax":0.160972},{"step":20,"loss":1.569447,"grad_norm":0.500013,"lr":0.05,"lambda_max":3.354125,"top_eigenvalues":[3.354125,3.094499,2.258736,1.850324,1.723126],"effective_condition_spread":1.9465,"b_simple":82.0327,"b_crit":82.0327,"grad_noise_trace":7.570746,"signal_to_noise":0.195044,"step_alignment":0.497926,"update_norm":0.444819,"alpha_times_lmax":0.167706},{"step":25,"loss":1.411838,"grad_norm":0.444254,"lr":0.05,"lambda_max":3.122542,"top_eigenvalues":[3.122542,2.891242,2.423818,2.137021,1.804742],"effective_condition_spread":1.7302,"b_simple":183.5533,"b_crit":183.5533,"grad_noise_trace":7.509576,"signal_to_noise":0.087168,"step_alignment":0.421898,"update_norm":0.455969,"alpha_times_lmax":0.156127},{"step":30,"loss":1.394823,"grad_norm":0.65148,"lr":0.05,"lambda_max":6.192188,"top_eigenvalues":[6.192188,3.871826,3.804457,1.825073,1.726587],"effective_condition_spread":3.5864,"b_simple":51.8333,"b_crit":51.8333,"grad_noise_trace":10.577335,"signal_to_noise":0.308682,"step_alignment":0.353665,"update_norm":0.452857,"alpha_times_lmax":0.309609},{"step":35,"loss":1.392891,"grad_norm":0.738208,"lr":0.05,"lambda_max":3.283908,"top_eigenvalues":[3.283908,2.680051,2.235763,2.065294,1.742407],"effective_condition_spread":1.8847,"b_simple":41.3478,"b_crit":41.3478,"grad_noise_trace":12.105054,"signal_to_noise":0.386962,"step_alignment":0.382934,"update_norm":0.44723,"alpha_times_lmax":0.164195},{"step":40,"loss":1.253585,"grad_norm":0.557133,"lr":0.05,"lambda_max":4.005663,"top_eigenvalues":[4.005663,3.163793,2.654719,2.171773,2.041077],"effective_condition_spread":1.9625,"b_simple":144.1005,"b_crit":144.1005,"grad_noise_trace":11.176229,"signal_to_noise":0.111034,"step_alignment":0.381279,"update_norm":0.435889,"alpha_times_lmax":0.200283}]}}},"rotated_quadratic_45deg":{"schema_version":"1.0.0","experiment_id":"rotated_quadratic_45deg","title":"45-deg Rotated Anisotropic Quadratic (kappa=20, sigma=0.65)","architecture":"RotatedQuadraticModel(d=2, theta=45deg)","param_count":2,"batch_size":8,"total_steps":40,"seed":2026,"runs":{"sgd":{"optimizer":"sgd","lr":0.14,"config":{"momentum":0.0},"checkpoints":[{"step":0,"loss":25.01,"grad_norm":22.018402,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0011,"b_crit":0.0011,"grad_noise_trace":0.51434,"signal_to_noise":7548.981977,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":1.4},{"step":4,"loss":0.469201,"grad_norm":0.784292,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.4598,"b_crit":0.4598,"grad_noise_trace":0.514341,"signal_to_noise":17.39798,"step_alignment":1.0,"update_norm":0.22192,"alpha_times_lmax":1.4},{"step":8,"loss":0.270838,"grad_norm":0.694866,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.5864,"b_crit":0.5864,"grad_noise_trace":0.514341,"signal_to_noise":13.643077,"step_alignment":1.0,"update_norm":0.089046,"alpha_times_lmax":1.4},{"step":12,"loss":0.165323,"grad_norm":0.845207,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.5055,"b_crit":0.5055,"grad_noise_trace":0.514341,"signal_to_noise":15.82443,"step_alignment":1.0,"update_norm":0.14429,"alpha_times_lmax":1.4},{"step":16,"loss":0.097005,"grad_norm":0.43654,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.1337,"b_crit":1.1337,"grad_noise_trace":0.514341,"signal_to_noise":7.056466,"step_alignment":1.0,"update_norm":0.021295,"alpha_times_lmax":1.4},{"step":20,"loss":0.058233,"grad_norm":0.526717,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.0633,"b_crit":1.0633,"grad_noise_trace":0.514341,"signal_to_noise":7.524018,"step_alignment":1.0,"update_norm":0.070461,"alpha_times_lmax":1.4},{"step":24,"loss":0.043126,"grad_norm":0.579847,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.0078,"b_crit":1.0078,"grad_noise_trace":0.514341,"signal_to_noise":7.937758,"step_alignment":1.0,"update_norm":0.044025,"alpha_times_lmax":1.4},{"step":28,"loss":0.030121,"grad_norm":0.428947,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.4632,"b_crit":1.4632,"grad_noise_trace":0.514341,"signal_to_noise":5.467291,"step_alignment":1.0,"update_norm":0.061352,"alpha_times_lmax":1.4},{"step":32,"loss":0.026546,"grad_norm":0.478198,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.3457,"b_crit":1.3457,"grad_noise_trace":0.514341,"signal_to_noise":5.945047,"step_alignment":1.0,"update_norm":0.051739,"alpha_times_lmax":1.4},{"step":36,"loss":0.011109,"grad_norm":0.105439,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":3.452,"b_crit":3.452,"grad_noise_trace":0.514341,"signal_to_noise":2.317498,"step_alignment":1.0,"update_norm":0.079275,"alpha_times_lmax":1.4},{"step":40,"loss":0.009087,"grad_norm":0.147702,"lr":0.14,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":3.4205,"b_crit":3.4205,"grad_noise_trace":0.514341,"signal_to_noise":2.338818,"step_alignment":1.0,"update_norm":0.014994,"alpha_times_lmax":1.4}]},"adamw":{"optimizer":"adamw","lr":0.18,"config":{"b1":0.7,"b2":0.9,"weight_decay":0.0},"checkpoints":[{"step":0,"loss":25.01,"grad_norm":22.018402,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0011,"b_crit":0.0011,"grad_noise_trace":0.51434,"signal_to_noise":7548.981977,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":1.8},{"step":4,"loss":8.04442,"grad_norm":12.062946,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0035,"b_crit":0.0035,"grad_noise_trace":0.514341,"signal_to_noise":2272.408795,"step_alignment":0.998323,"update_norm":0.241771,"alpha_times_lmax":1.8},{"step":8,"loss":1.472342,"grad_norm":3.782505,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0344,"b_crit":0.0344,"grad_noise_trace":0.514341,"signal_to_noise":232.226499,"step_alignment":0.989487,"update_norm":0.182117,"alpha_times_lmax":1.8},{"step":12,"loss":0.802928,"grad_norm":1.355922,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.2084,"b_crit":0.2084,"grad_noise_trace":0.514341,"signal_to_noise":38.392394,"step_alignment":-0.38542,"update_norm":0.076828,"alpha_times_lmax":1.8},{"step":16,"loss":0.768578,"grad_norm":1.652737,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.1544,"b_crit":0.1544,"grad_noise_trace":0.514341,"signal_to_noise":51.820974,"step_alignment":0.85502,"update_norm":0.036644,"alpha_times_lmax":1.8},{"step":20,"loss":0.558157,"grad_norm":0.754599,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.4598,"b_crit":0.4598,"grad_noise_trace":0.514341,"signal_to_noise":17.398309,"step_alignment":0.996115,"update_norm":0.050029,"alpha_times_lmax":1.8},{"step":24,"loss":0.461203,"grad_norm":0.851192,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.4214,"b_crit":0.4214,"grad_noise_trace":0.514341,"signal_to_noise":18.984226,"step_alignment":0.978101,"update_norm":0.039474,"alpha_times_lmax":1.8},{"step":28,"loss":0.356647,"grad_norm":0.603487,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.6293,"b_crit":0.6293,"grad_noise_trace":0.514341,"signal_to_noise":12.712179,"step_alignment":0.999863,"update_norm":0.045368,"alpha_times_lmax":1.8},{"step":32,"loss":0.258359,"grad_norm":0.514687,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.7781,"b_crit":0.7781,"grad_noise_trace":0.514341,"signal_to_noise":10.281588,"step_alignment":0.703202,"update_norm":0.042157,"alpha_times_lmax":1.8},{"step":36,"loss":0.183341,"grad_norm":0.472831,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.9095,"b_crit":0.9095,"grad_noise_trace":0.514341,"signal_to_noise":8.796235,"step_alignment":0.994163,"update_norm":0.051742,"alpha_times_lmax":1.8},{"step":40,"loss":0.113752,"grad_norm":0.425988,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.1042,"b_crit":1.1042,"grad_noise_trace":0.514341,"signal_to_noise":7.24538,"step_alignment":0.560508,"update_norm":0.047767,"alpha_times_lmax":1.8}]},"muon":{"optimizer":"muon","lr":0.18,"config":{"momentum":0.7,"ns_steps":5},"checkpoints":[{"step":0,"loss":25.01,"grad_norm":22.018402,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0011,"b_crit":0.0011,"grad_noise_trace":0.51434,"signal_to_noise":7548.981977,"step_alignment":1.0,"update_norm":0.0,"alpha_times_lmax":1.8},{"step":4,"loss":11.744139,"grad_norm":14.833253,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0023,"b_crit":0.0023,"grad_noise_trace":0.514341,"signal_to_noise":3430.963722,"step_alignment":0.999983,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":8,"loss":3.647513,"grad_norm":7.668445,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.0087,"b_crit":0.0087,"grad_noise_trace":0.514341,"signal_to_noise":923.725546,"step_alignment":0.999546,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":12,"loss":0.689746,"grad_norm":0.945596,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.3452,"b_crit":0.3452,"grad_noise_trace":0.514341,"signal_to_noise":23.173228,"step_alignment":0.957161,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":16,"loss":0.895651,"grad_norm":3.09542,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.051,"b_crit":0.051,"grad_noise_trace":0.514341,"signal_to_noise":156.965254,"step_alignment":0.820958,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":20,"loss":0.40409,"grad_norm":2.121445,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.1063,"b_crit":0.1063,"grad_noise_trace":0.514341,"signal_to_noise":75.253617,"step_alignment":0.005025,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":24,"loss":0.029508,"grad_norm":0.216183,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":2.2745,"b_crit":2.2745,"grad_noise_trace":0.514341,"signal_to_noise":3.517251,"step_alignment":0.792059,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":28,"loss":0.018855,"grad_norm":0.576887,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.3927,"b_crit":1.3927,"grad_noise_trace":0.514341,"signal_to_noise":5.744121,"step_alignment":0.970634,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":32,"loss":0.005383,"grad_norm":0.244587,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":5.1786,"b_crit":5.1786,"grad_noise_trace":0.514341,"signal_to_noise":1.544808,"step_alignment":0.942047,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":36,"loss":0.049855,"grad_norm":0.855901,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":0.5884,"b_crit":0.5884,"grad_noise_trace":0.514341,"signal_to_noise":13.596504,"step_alignment":0.966514,"update_norm":0.18,"alpha_times_lmax":1.8},{"step":40,"loss":0.009954,"grad_norm":0.438032,"lr":0.18,"lambda_max":10.0,"top_eigenvalues":[10.0,0.5],"effective_condition_spread":20.0,"b_simple":1.8876,"b_crit":1.8876,"grad_noise_trace":0.514341,"signal_to_noise":4.238089,"step_alignment":0.660454,"update_norm":0.18,"alpha_times_lmax":1.8}]}}}};
+
+  const OPT_COLORS = {
+    sgd: "--c-gd",
+    adamw: "--c-adam",
+    muon: "--c-muon",
+  };
+
+  const state = {
+    preset: "micro_swiglu_transformer",
+    customTrace: null,
+    yAxis: "stability",
+    metric: "loss_sharp",
+    vis: { sgd: true, adamw: true, muon: true },
+    theme: "light",
+    hoverIdx: null,
+  };
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function activeTrace() {
+    if (state.customTrace) return state.customTrace;
+    return BUNDLED_TRACES[state.preset] || BUNDLED_TRACES.micro_swiglu_transformer;
+  }
+
+  function validateTraceObj(obj) {
+    if (!obj || typeof obj !== "object") throw new Error("JSON root must be an object.");
+    if (obj.schema_version !== "1.0.0") throw new Error("Unsupported schema_version: " + obj.schema_version);
+    if (!obj.runs || typeof obj.runs !== "object" || Object.keys(obj.runs).length === 0) {
+      throw new Error("Missing or empty 'runs' object.");
+    }
+    for (const [k, r] of Object.entries(obj.runs)) {
+      if (!Array.isArray(r.checkpoints) || r.checkpoints.length < 2) {
+        throw new Error("Run '" + k + "' must have at least 2 checkpoints.");
+      }
+    }
+    return obj;
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width));
+    const h = Math.max(200, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  const phaseCanvas = document.getElementById("phaseCanvas");
+  const seriesCanvas = document.getElementById("seriesCanvas");
+
+  function phaseX(ckpt, batchSize) {
+    const ratio = batchSize / Math.max(1e-6, ckpt.b_crit || ckpt.b_simple);
+    return Math.log10(Math.max(1e-3, Math.min(1e4, ratio)));
+  }
+
+  function phaseY(ckpt) {
+    if (state.yAxis === "stability") return ckpt.alpha_times_lmax;
+    if (state.yAxis === "alignment") return ckpt.step_alignment;
+    return Math.log10(Math.max(1.0, ckpt.effective_condition_spread));
+  }
+
+  function drawPhasePlane(trace) {
+    const { ctx, w, h } = setupCanvas(phaseCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 56, padR = 20, padT = 22, padB = 36;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+
+    const optKeys = Object.keys(trace.runs).filter(k => state.vis[k] !== false);
+    const xs = [], ys = [];
+    for (const k of optKeys) {
+      for (const c of trace.runs[k].checkpoints) {
+        xs.push(phaseX(c, trace.batch_size));
+        ys.push(phaseY(c));
+      }
+    }
+
+    const xMin = Math.min(-1.5, Math.floor(Math.min(...xs, -1) - 0.3));
+    const xMax = Math.max(1.5, Math.ceil(Math.max(...xs, 1) + 0.3));
+    let yMin, yMax;
+    if (state.yAxis === "stability") {
+      yMin = 0.0;
+      yMax = Math.max(2.4, Math.ceil(Math.max(...ys, 2.2) * 1.1 * 10) / 10);
+    } else if (state.yAxis === "alignment") {
+      yMin = -0.2;
+      yMax = 1.05;
+    } else {
+      yMin = 0.0;
+      yMax = Math.max(2.0, Math.ceil(Math.max(...ys, 1.5) + 0.3));
+    }
+
+    const toX = (v) => padL + ((v - xMin) / Math.max(1e-6, xMax - xMin)) * pw;
+    const toY = (v) => padT + ((yMax - Math.max(yMin, Math.min(yMax, v))) / Math.max(1e-6, yMax - yMin)) * ph;
+
+    // Shade Noise-Dominated half (B / B_crit < 1 => x < 0)
+    const xZero = toX(0);
+    if (xZero > padL) {
+      ctx.fillStyle = cssVar("--cooldown-fill");
+      ctx.fillRect(padL, padT, Math.min(w - padR, xZero) - padL, ph);
+    }
+    // Shade Instability zone above 2/L cliff when yAxis === "stability"
+    if (state.yAxis === "stability" && yMax > 2.0) {
+      const yTwo = toY(2.0);
+      ctx.fillStyle = cssVar("--danger-fill");
+      ctx.fillRect(padL, padT, pw, yTwo - padT);
+    }
+
+    // Grid
+    ctx.strokeStyle = cssVar("--grid");
+    ctx.lineWidth = 1;
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = cssVar("--ink-dim");
+    for (let xi = Math.ceil(xMin); xi <= Math.floor(xMax); xi++) {
+      const px = toX(xi);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText("10^" + xi, px, h - 15);
+    }
+    const yTicks = 5;
+    for (let i = 0; i <= yTicks; i++) {
+      const yv = yMin + (i / yTicks) * (yMax - yMin);
+      const py = toY(yv);
+      ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(state.yAxis === "spread" ? "10^" + yv.toFixed(1) : yv.toFixed(2), padL - 7, py + 4);
+    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = cssVar("--ink-muted");
+    ctx.fillText("Signal-to-Noise Coordinate: B / B_crit (log10)", padL + pw / 2, h - 2);
+
+    // Vertical boundary B = B_crit
+    if (xZero >= padL && xZero <= w - padR) {
+      ctx.strokeStyle = cssVar("--axis");
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xZero, padT); ctx.lineTo(xZero, h - padB); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      ctx.fillStyle = cssVar("--ink-muted");
+      ctx.textAlign = "right";
+      ctx.fillText("Noise-Dominated", xZero - 5, padT + 13);
+      ctx.textAlign = "left";
+      ctx.fillText("Gradient-Dominated", xZero + 5, padT + 13);
+    }
+
+    // Horizontal 2/L Cliff line
+    if (state.yAxis === "stability" && yMax >= 2.0) {
+      const yTwo = toY(2.0);
+      ctx.strokeStyle = cssVar("--c-newton");
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, yTwo); ctx.lineTo(w - padR, yTwo); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = "right";
+      ctx.fillStyle = cssVar("--c-newton");
+      ctx.fillText("2/L Cliff (eta * lambda_max = 2.0)", w - padR - 4, yTwo - 4);
+    }
+
+    // Measured trajectories
+    for (const k of optKeys) {
+      const color = cssVar(OPT_COLORS[k] || "--accent");
+      const ckpts = trace.runs[k].checkpoints;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ckpts.forEach((c, i) => {
+        const px = toX(phaseX(c, trace.batch_size));
+        const py = toY(phaseY(c));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Checkpoint dots + start hollow ring + final solid marker
+      ckpts.forEach((c, i) => {
+        const px = toX(phaseX(c, trace.batch_size));
+        const py = toY(phaseY(c));
+        const isHover = state.hoverIdx === i;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, isHover ? 6.0 : (i === ckpts.length - 1 ? 4.8 : 2.6), 0, Math.PI * 2);
+        ctx.fill();
+        if (i === 0 || isHover) {
+          ctx.strokeStyle = cssVar("--bg-control");
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      });
+    }
+  }
+
+  function drawSeries(trace) {
+    const { ctx, w, h } = setupCanvas(seriesCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 56, padR = 16, padT = 18, padB = 30, gap = 28;
+    const pw = w - padL - padR;
+    const hTop = Math.floor((h - padT - padB - gap) * 0.50);
+    const hBot = (h - padT - padB - gap) - hTop;
+    const topY0 = padT;
+    const botY0 = padT + hTop + gap;
+
+    const optKeys = Object.keys(trace.runs).filter(k => state.vis[k] !== false);
+    const refCkpts = trace.runs[Object.keys(trace.runs)[0]].checkpoints;
+    const maxStep = Math.max(1, refCkpts[refCkpts.length - 1].step);
+    const toX = (step) => padL + (step / maxStep) * pw;
+
+    let topLabel, botLabel, topFn, botFn;
+    if (state.metric === "loss_sharp") {
+      topLabel = "Measured Loss (log10)";
+      botLabel = "HVP Lanczos Sharpness lambda_max(H)";
+      topFn = c => Math.log10(Math.max(1e-6, c.loss));
+      botFn = c => c.lambda_max;
+    } else if (state.metric === "noise_scale") {
+      topLabel = "log10 Gradient Noise Scale B_simple (dashed = batch B)";
+      botLabel = "log10 Per-Example Noise Trace tr(Sigma)";
+      topFn = c => Math.log10(Math.max(1e-4, c.b_simple));
+      botFn = c => Math.log10(Math.max(1e-6, c.grad_noise_trace));
+    } else {
+      topLabel = "Step Alignment cos(Delta w_k, -grad f)";
+      botLabel = "Update Step Norm ||Delta w_k||_2";
+      topFn = c => c.step_alignment;
+      botFn = c => c.update_norm;
+    }
+
+    function drawSub(y0, sh, label, valFn, refLineVal) {
+      const vals = [];
+      for (const k of optKeys) for (const c of trace.runs[k].checkpoints) vals.push(valFn(c));
+      if (refLineVal !== null) vals.push(refLineVal);
+      let vmin = Math.min(...vals);
+      let vmax = Math.max(...vals);
+      if (Math.abs(vmax - vmin) < 1e-4) { vmin -= 0.5; vmax += 0.5; }
+      const pad = 0.12 * (vmax - vmin);
+      vmin -= pad; vmax += pad;
+
+      const toY = (v) => y0 + ((vmax - Math.max(vmin, Math.min(vmax, v))) / (vmax - vmin)) * sh;
+
+      ctx.strokeStyle = cssVar("--grid");
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px ui-monospace, monospace";
+      ctx.fillStyle = cssVar("--ink-dim");
+      for (let i = 0; i <= 3; i++) {
+        const yv = vmin + (i / 3) * (vmax - vmin);
+        const py = toY(yv);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(yv.toFixed(2), padL - 6, py + 4);
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = cssVar("--ink-muted");
+      ctx.fillText(label, padL + 4, y0 - 5);
+
+      if (refLineVal !== null) {
+        const ry = toY(refLineVal);
+        ctx.strokeStyle = cssVar("--c-ref");
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(padL, ry); ctx.lineTo(w - padR, ry); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      for (const k of optKeys) {
+        const color = cssVar(OPT_COLORS[k] || "--accent");
+        const ckpts = trace.runs[k].checkpoints;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ckpts.forEach((c, i) => {
+          const px = toX(c.step), py = toY(valFn(c));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        if (state.hoverIdx !== null && state.hoverIdx < ckpts.length) {
+          const c = ckpts[state.hoverIdx];
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(toX(c.step), toY(valFn(c)), 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    const refTop = state.metric === "noise_scale" ? Math.log10(Math.max(1, trace.batch_size)) : null;
+    drawSub(topY0, hTop, topLabel, topFn, refTop);
+    drawSub(botY0, hBot, botLabel, botFn, null);
+
+    // X ticks
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = cssVar("--ink-dim");
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 4; i++) {
+      const sVal = Math.round((maxStep * i) / 4);
+      ctx.fillText(String(sVal), toX(sVal), h - 12);
+    }
+    ctx.fillStyle = cssVar("--ink-muted");
+    ctx.fillText("Training Step k", padL + pw / 2, h - 1);
+
+    if (state.hoverIdx !== null && state.hoverIdx < refCkpts.length) {
+      const px = toX(refCkpts[state.hoverIdx].step);
+      ctx.strokeStyle = cssVar("--axis");
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px, topY0); ctx.lineTo(px, topY0 + hTop);
+      ctx.moveTo(px, botY0); ctx.lineTo(px, botY0 + hBot);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function updateUI(trace) {
+    document.getElementById("traceSubtitle").textContent =
+      trace.title + " | " + trace.architecture + " | Batch B = " + trace.batch_size;
+    document.getElementById("archBadge").textContent =
+      "Params: " + trace.param_count + " | B = " + trace.batch_size;
+    document.getElementById("schemaBadge").textContent =
+      "Trace: " + trace.experiment_id + " (v" + trace.schema_version + ")";
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.classList.toggle("active", !state.customTrace && btn.dataset.preset === state.preset);
+    });
+    document.querySelectorAll(".yaxis-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.yaxis === state.yAxis);
+    });
+    document.querySelectorAll(".metric-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.metric === state.metric);
+    });
+
+    const titles = {
+      loss_sharp: "Panel B: Measured Loss & HVP Lanczos Sharpness (\u03BB_max)",
+      noise_scale: "Panel B: Empirical Gradient Noise Scale (B_simple & tr(\u03A3))",
+      align_norm: "Panel B: Optimizer Step Alignment & Update Norm",
+    };
+    document.getElementById("panelBTitle").textContent = titles[state.metric];
+
+    const firstKey = Object.keys(trace.runs)[0];
+    const refCkpts = trace.runs[firstKey].checkpoints;
+    const idx = state.hoverIdx !== null ? Math.min(state.hoverIdx, refCkpts.length - 1) : refCkpts.length - 1;
+    const stepVal = refCkpts[idx].step;
+    document.getElementById("hoverInfo").textContent =
+      "Inspecting checkpoint step k = " + stepVal + " / " + trace.total_steps;
+
+    const cards = Object.entries(trace.runs).map(([key, run]) => {
+      const c = run.checkpoints[Math.min(idx, run.checkpoints.length - 1)];
+      const col = "var(" + (OPT_COLORS[key] || "--accent") + ")";
+      const topStr = c.top_eigenvalues.slice(0, 3).map(v => v.toFixed(2)).join(", ");
+      return `
+        <div class="metric-box">
+          <div class="metric-label" style="color:${col}">${key.toUpperCase()} (lr=${run.lr})</div>
+          <div class="metric-value mono">loss = ${c.loss.toFixed(4)} | \u03BB_max = ${c.lambda_max.toFixed(2)}</div>
+          <div class="metric-note mono">B_simple=${c.b_simple.toFixed(1)} | align=${c.step_alignment.toFixed(2)} | top3=[${topStr}]</div>
+        </div>
+      `;
+    });
+    document.getElementById("readouts").innerHTML = cards.join("");
+  }
+
+  function serializeHash() {
+    const vis = ["sgd", "adamw", "muon"].map(k => state.vis[k] ? "1" : "0").join("");
+    const hash = "#preset=" + state.preset
+      + "&yAxis=" + state.yAxis
+      + "&metric=" + state.metric
+      + "&vis=" + vis
+      + "&theme=" + state.theme;
+    document.getElementById("hashEcho").textContent = hash;
+    try { history.replaceState(null, "", hash); }
+    catch (_) { try { window.location.hash = hash; } catch (__) {} }
+  }
+
+  function parseHash() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    if (!raw) {
+      try {
+        const t = localStorage.getItem("gcl_opt_theme");
+        if (t === "light" || t === "dark") state.theme = t;
+      } catch (_) {}
+      return;
+    }
+    const p = new URLSearchParams(raw);
+    if (p.has("preset") && BUNDLED_TRACES[p.get("preset")]) state.preset = p.get("preset");
+    if (["stability", "alignment", "spread"].includes(p.get("yAxis"))) state.yAxis = p.get("yAxis");
+    if (["loss_sharp", "noise_scale", "align_norm"].includes(p.get("metric"))) state.metric = p.get("metric");
+    if (p.has("vis") && p.get("vis").length === 3) {
+      const v = p.get("vis");
+      ["sgd", "adamw", "muon"].forEach((k, i) => { state.vis[k] = v[i] === "1"; });
+    }
+    if (p.get("theme") === "light" || p.get("theme") === "dark") state.theme = p.get("theme");
+  }
+
+  function syncTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+    document.querySelectorAll(".legend-item").forEach(el => {
+      el.classList.toggle("off", !state.vis[el.dataset.key]);
+    });
+  }
+
+  function render(writeHash = true) {
+    const trace = activeTrace();
+    drawPhasePlane(trace);
+    drawSeries(trace);
+    updateUI(trace);
+    if (writeHash) serializeHash();
+  }
+
+  function loadJsonText(text, sourceLabel) {
+    const status = document.getElementById("dropStatus");
+    try {
+      const parsed = validateTraceObj(JSON.parse(text));
+      state.customTrace = parsed;
+      state.hoverIdx = null;
+      status.textContent = "Loaded custom local trace: " + sourceLabel + " (" + parsed.experiment_id + ")";
+      render(false);
+    } catch (err) {
+      status.textContent = "Schema validation failed (" + sourceLabel + "): " + err.message;
+    }
+  }
+
+  const dropZone = document.getElementById("dropZone");
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-over");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => loadJsonText(String(reader.result || ""), file.name);
+    reader.readAsText(file);
+  });
+
+  document.getElementById("fileInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => loadJsonText(String(reader.result || ""), file.name);
+    reader.readAsText(file);
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.customTrace = null;
+      state.preset = btn.dataset.preset;
+      state.hoverIdx = null;
+      document.getElementById("dropStatus").textContent =
+        "Viewing bundled JAX trace (" + state.preset + ") — drop any local JSON trace here to inspect";
+      render();
+    });
+  });
+
+  document.querySelectorAll(".yaxis-btn").forEach(btn => {
+    btn.addEventListener("click", () => { state.yAxis = btn.dataset.yaxis; render(); });
+  });
+  document.querySelectorAll(".metric-btn").forEach(btn => {
+    btn.addEventListener("click", () => { state.metric = btn.dataset.metric; render(); });
+  });
+
+  document.querySelectorAll(".legend-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const k = el.dataset.key;
+      state.vis[k] = !state.vis[k];
+      el.classList.toggle("off", !state.vis[k]);
+      render();
+    });
+  });
+
+  seriesCanvas.addEventListener("mousemove", e => {
+    const trace = activeTrace();
+    const refCkpts = trace.runs[Object.keys(trace.runs)[0]].checkpoints;
+    const rect = seriesCanvas.getBoundingClientRect();
+    const padL = 56, padR = 16;
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+    state.hoverIdx = Math.round(frac * (refCkpts.length - 1));
+    drawPhasePlane(trace); drawSeries(trace); updateUI(trace);
+  });
+  seriesCanvas.addEventListener("mouseleave", () => {
+    state.hoverIdx = null;
+    render(false);
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("gcl_opt_theme", state.theme); } catch (_) {}
+    syncTheme(); render();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", () => {
+    serializeHash();
+    const url = window.location.href;
+    const btn = document.getElementById("copyBtn");
+    const done = () => { btn.textContent = "Copied Link!"; setTimeout(() => { btn.textContent = "Copy Deep Link"; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+    } else {
+      fallbackCopy(url, done);
+    }
+  });
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); cb(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  window.addEventListener("hashchange", () => { parseHash(); syncTheme(); render(false); });
+  window.addEventListener("resize", () => render(false));
+
+  parseHash();
+  syncTheme();
+  render(true);
+})();
+</script>
+</body>
+</html>

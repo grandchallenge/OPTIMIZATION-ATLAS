@@ -1,0 +1,82 @@
+name: Validate and publish Post-Rate Optimization Atlas
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-opt-atlas
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+
+      - name: Install verification and MkDocs dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install pytest numpy jax flax optax treescope "mkdocs>=1.6,<2" mkdocs-material pymdown-extensions
+
+      - name: Run Gate 1-3 kernel parity, WCAG AA contrast, and JAX golden tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v
+          pytest -v
+
+      - name: Sync MkDocs chapters and standalone labs and build strict site
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/sync_mkdocs_site.py
+          mkdocs build --strict
+          touch site/.nojekyll
+          test -f site/index.html
+          test -f site/labs/index.html
+          test -f site/labs/lab_06_autopsy.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+
+      - name: Upload Pages artifact via Grand Challenge pinned action
+        id: upload
+        uses: grandchallenge/upload-pages-artifact@4934497e00858680775a65f544192e61e1b1b3cb
+        with:
+          path: site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
