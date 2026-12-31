@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip
-          python -m pip install pytest numpy jax flax optax treescope "mkdocs>=1.6,<2" mkdocs-material pymdown-extensions
+          python -m pip install pytest numpy "jax==0.4.38" "jaxlib==0.4.38" "flax==0.10.4" "optax==0.2.5" "treescope==0.1.11" "mkdocs>=1.6,<2" mkdocs-material pymdown-extensions
 
       - name: Run Gate 1-3 kernel parity, WCAG AA contrast, and JAX golden tests
         shell: bash
