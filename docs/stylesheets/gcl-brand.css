@@ -1,62 +1,163 @@
 /*
  * Grand Challenge Labs (grandchallenge.ai) MkDocs Material visual language
- * Harmonized with grandchallenge/MATH-PROGRAMME and grandchallenge.ai editorial broadsheet.
+ * Matches the live grandchallenge.ai archival paper & cobalt ink masthead,
+ * hairline rules, flat broadsheet geometry, and inverted dark blueprint mode.
  */
 
-:root {
-  --gcl-navy-950: #061224;
-  --gcl-navy-900: #081a31;
-  --gcl-navy-800: #102d4c;
+:root,
+[data-md-color-scheme="default"] {
   --gcl-paper: #f8f7f2;
   --gcl-paper-deep: #e9eeef;
+  --gcl-canvas-border: #bac4c8;
   --gcl-ink: #11151b;
   --gcl-blue: #0647a6;
-  --gcl-gold-400: #d5ad55;
-  --gcl-gold-500: #b98a34;
+  --gcl-blue-soft: #e4ebf9;
+  --gcl-mark: #174d8e;
   --gcl-rule: #8f9495;
+  --gcl-masthead-rule: #939393;
   --gcl-border: #c2c4c3;
   --gcl-muted: #495866;
 
-  --md-primary-fg-color: var(--gcl-navy-950);
-  --md-primary-fg-color--light: var(--gcl-navy-800);
-  --md-primary-fg-color--dark: #030b17;
-  --md-accent-fg-color: var(--gcl-gold-400);
-}
-
-[data-md-color-scheme="default"] {
   --md-default-bg-color: var(--gcl-paper);
   --md-default-fg-color: var(--gcl-ink);
   --md-default-fg-color--light: var(--gcl-muted);
+  --md-default-fg-color--lighter: #69717a;
+  --md-primary-fg-color: var(--gcl-paper);
+  --md-primary-fg-color--light: var(--gcl-paper);
+  --md-primary-fg-color--dark: var(--gcl-paper);
+  --md-primary-bg-color: var(--gcl-ink);
+  --md-primary-bg-color--light: var(--gcl-muted);
+  --md-accent-fg-color: var(--gcl-blue);
   --md-typeset-a-color: var(--gcl-blue);
   --md-code-bg-color: var(--gcl-paper-deep);
-  --md-footer-bg-color: var(--gcl-navy-950);
-  --md-footer-bg-color--dark: #030b17;
+  --md-footer-bg-color: var(--gcl-paper);
+  --md-footer-bg-color--dark: var(--gcl-paper);
+  --md-footer-fg-color: var(--gcl-ink);
+  --md-footer-fg-color--light: var(--gcl-muted);
+  --md-footer-fg-color--lighter: var(--gcl-muted);
 }
 
 [data-md-color-scheme="slate"] {
   --gcl-paper: #11151b;
   --gcl-paper-deep: #1c232d;
+  --gcl-canvas-border: #3a4654;
   --gcl-ink: #f3f1ea;
   --gcl-blue: #7cb3ff;
+  --gcl-blue-soft: rgba(124, 179, 255, 0.14);
+  --gcl-mark: #7cb3ff;
   --gcl-rule: #4c5866;
+  --gcl-masthead-rule: #4c5866;
   --gcl-border: #323c48;
   --gcl-muted: #93a1b0;
 
   --md-default-bg-color: #11151b;
   --md-default-fg-color: #f3f1ea;
   --md-default-fg-color--light: #93a1b0;
+  --md-default-fg-color--lighter: #7c8a99;
+  --md-primary-fg-color: #11151b;
+  --md-primary-fg-color--light: #161c24;
+  --md-primary-fg-color--dark: #11151b;
+  --md-primary-bg-color: #f3f1ea;
+  --md-primary-bg-color--light: #b8c2cc;
+  --md-accent-fg-color: #7cb3ff;
   --md-typeset-a-color: #7cb3ff;
   --md-code-bg-color: #1c232d;
-  --md-footer-bg-color: #030b17;
-  --md-primary-fg-color: #061224;
+  --md-footer-bg-color: #11151b;
+  --md-footer-bg-color--dark: #11151b;
+  --md-footer-fg-color: #f3f1ea;
+  --md-footer-fg-color--light: #93a1b0;
+  --md-footer-fg-color--lighter: #93a1b0;
   color-scheme: dark;
 }
 
+/* Masthead & tabs: exact grandchallenge.ai archival paper header */
 .md-header {
-  border-bottom: 2px solid var(--gcl-gold-400);
+  background-color: var(--gcl-paper);
+  color: var(--gcl-ink);
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--gcl-border);
 }
 
-.md-header__title,
+.md-header--shadow {
+  box-shadow: none !important;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+[data-md-color-scheme="slate"] .md-header__button.md-logo img {
+  filter: brightness(2.1) saturate(1.15);
+}
+
+.md-header__title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--gcl-ink);
+}
+
+.md-header__button,
+.md-header__source,
+.md-source__repository,
+.md-source__facts {
+  color: var(--gcl-ink);
+}
+
+.md-header__button:hover,
+.md-source:hover {
+  color: var(--gcl-blue);
+  opacity: 1;
+}
+
+/* Search bar inside archival paper header */
+.md-search__form {
+  background-color: var(--gcl-paper-deep);
+  border: 1px solid var(--gcl-canvas-border);
+  border-radius: 3px;
+}
+
+.md-search__form:hover {
+  background-color: var(--gcl-paper-deep);
+  border-color: var(--gcl-blue);
+}
+
+.md-search__input {
+  color: var(--gcl-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.md-search__input::placeholder,
+.md-search__icon {
+  color: var(--gcl-muted);
+}
+
+/* Navigation tabs bar */
+.md-tabs {
+  background-color: var(--gcl-paper);
+  color: var(--gcl-ink);
+  border-bottom: 1px solid var(--gcl-masthead-rule);
+}
+
+.md-tabs__link {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.78rem;
+  color: var(--gcl-ink);
+  opacity: 0.84;
+}
+
+.md-tabs__link:hover,
+.md-tabs__link--active {
+  color: var(--gcl-blue);
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-color: var(--gcl-blue);
+  text-underline-offset: 4px;
+}
+
+/* Typography & broadsheet headings */
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3 {
@@ -88,13 +189,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Flat archival footer matching grandchallenge.ai */
 .md-footer {
-  background: var(--gcl-navy-950);
-  border-top: 3px solid var(--gcl-gold-400);
+  background-color: var(--gcl-paper);
+  color: var(--gcl-ink);
+  border-top: 1px solid var(--gcl-rule);
 }
 
 .md-footer-meta {
-  background: #030b17;
+  background-color: var(--gcl-paper);
+  border-top: 1px solid var(--gcl-border);
+}
+
+.md-footer__link,
+.md-footer__title,
+.md-copyright {
+  color: var(--gcl-ink);
+}
+
+.md-footer__link:hover {
+  color: var(--gcl-blue);
 }
 
 .gcl-kicker {
@@ -127,7 +241,7 @@
 
 .gcl-lab-embed__cta {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
+  padding: 0.32rem 0.8rem;
   border: 1.5px solid var(--gcl-blue);
   border-radius: 5px;
   font-family: Georgia, "Times New Roman", serif;
@@ -137,13 +251,13 @@
 }
 
 .gcl-lab-embed__cta:hover {
-  background: color-mix(in srgb, var(--gcl-blue) 12%, transparent);
+  background: var(--gcl-blue-soft);
 }
 
 .gcl-lab-embed iframe {
   width: 100%;
   height: 760px;
-  border: 1px solid var(--gcl-border);
+  border: 1px solid var(--gcl-canvas-border);
   background: var(--gcl-paper);
   display: block;
 }
