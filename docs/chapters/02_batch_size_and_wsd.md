@@ -1,4 +1,4 @@
-# Chapter 2: Noise Scales, Critical Batch Size ($B_{\text{crit}}$) & WSD Phase Transitions
+# Chapter 2: Noise Scales, Critical Batch Size (B_crit) & WSD Phase Transitions
 
 When a practitioner doubles the GPU cluster size and doubles the global batch size $B$, will training finish twice as fast? The answer depends entirely on which side of the **critical batch size** $B_{\text{crit}}$ the run currently sits.
 

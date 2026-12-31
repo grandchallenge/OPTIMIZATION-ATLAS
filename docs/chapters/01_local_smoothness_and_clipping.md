@@ -1,4 +1,4 @@
-# Chapter 1: Beyond Global $L$-Smoothness — The $2/L$ Cliff, $(L_0, L_1)$ Landscapes & Clipping
+# Chapter 1: Beyond Global L-Smoothness — The 2/L Cliff, (L₀, L₁) Landscapes & Clipping
 
 Classical convex optimization opens with a single sweeping premise: the objective $f$ is **globally $L$-smooth**, meaning $\|\nabla^2 f(w)\|_2 \le L$ everywhere in $\mathbb{R}^d$. Under global $L$-smoothness, gradient descent with constant step size $\eta \in (0, 2/L)$ decreases the loss monotonically at every step—no warmup required, no gradient clipping needed, no sudden loss spikes.
 
@@ -17,7 +17,7 @@ In deep neural networks, global $L$-smoothness is **empirically false**. Even a 
 5. **Edge of Stability & the Catapult Regime:**
    When $\eta L_0$ approaches $2$, GD does not necessarily diverge on non-quadratic landscapes; instead it bounces across the valley walls, self-stabilizing at $\eta \lambda_{\max}(H(w_k)) \approx 2$ (Cohen et al., 2021) or "catapulting" into a flatter basin where $\lambda_{\max} < 2/\eta$ (Lewkowycz et al., 2020).
 
-## Interactive Lab 01: The $2/L$ Cliff & $(L_0, L_1)$ Landscape
+## Interactive Lab 01: The 2/L Cliff & (L₀, L₁) Landscape
 
 Open [Lab 01: The 2/L Cliff, $(L_0, L_1)$ Smoothness & Clipping](../labs/lab_01_cliff.html) to manipulate $\eta$, $L_0$, $L_1$, clip threshold $c$, warmup duration $K_{\text{warm}}$, and starting coordinates $w_0$ live on the exact 2D coupled quartic landscape.
 

@@ -1,4 +1,4 @@
-# Chapter 4: Architecture as Preconditioning — Residual Streams, RMSNorm & $\mu$P
+# Chapter 4: Architecture as Preconditioning — Residual Streams, RMSNorm & μP
 
 Classical optimization theory treats the objective function $f(w)$ as an immutable black box handed down by a user, asking the optimizer to invert whatever horrific condition number $\kappa(H)$ it inherits. Deep learning practice inverted this paradigm completely: **the single most effective preconditioner in modern machine learning is the neural architecture itself**.
 

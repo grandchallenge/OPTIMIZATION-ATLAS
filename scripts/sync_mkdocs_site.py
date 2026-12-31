@@ -57,9 +57,28 @@ def convert_myst_dropdowns(md_text: str) -> str:
     return pattern.sub(_repl, md_text)
 
 
+def clean_heading_math(md_text: str) -> str:
+    """Replace inline LaTeX in Markdown headings with crisp Unicode so MkDocs TOC links never show raw delimiters."""
+    replacements = [
+        ("$(L_0, L_1)$", "(L\u2080, L\u2081)"),
+        ("$B_{\\text{crit}}$", "B_crit"),
+        ("$2/L$", "2/L"),
+        ("$L$", "L"),
+        ("$\\mu$", "\u03bc"),
+    ]
+    out_lines = []
+    for line in md_text.splitlines():
+        if re.match(r"^#{1,3}\s+", line):
+            for src, dst in replacements:
+                line = line.replace(src, dst)
+        out_lines.append(line)
+    return "\n".join(out_lines)
+
+
 def convert_chapter(filename: str, text: str) -> str:
     """Adapt a MyST chapter for MkDocs Material while preserving all LaTeX math and tables."""
     out = convert_myst_dropdowns(text)
+    out = clean_heading_math(out)
     out = out.replace("../widgets/standalone/", "../labs/")
 
     if filename in CHAPTER_EMBED_LAB:
