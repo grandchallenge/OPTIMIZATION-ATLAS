@@ -38,17 +38,25 @@ Open [Lab 04: Architecture as Preconditioning](../labs/lab_04_arch.html) to togg
 ??? note "Proof Drawer: Exact Output-Space Gauss-Newton Operator, RMSNorm & SwiGLU Jacobians"
     ### 1. Exact Output-Space Gauss-Newton / NTK Dual Operator (Lab 04 Kernel)
     For a depth-$D$ network $h_D(x_0; \theta)$ with layer outputs $z_\ell = W_\ell u_{\ell-1}$, parameter-space Gauss-Newton curvature $J_\theta^\top J_\theta$ shares the **exact same nonzero eigenvalues** as the $n \times n$ output-space Gram matrix $G_{\text{GN}} = J_\theta J_\theta^\top$. Because $\frac{\partial z_\ell}{\partial W_\ell} = u_{\ell-1}^\top \otimes I_n$, each layer contributes:
+
     $$\left(\frac{\partial h_D}{\partial W_\ell}\right)\left(\frac{\partial h_D}{\partial W_\ell}\right)^\top = \|u_{\ell-1}\|_2^2 \, J_{D \leftarrow \ell} J_{D \leftarrow \ell}^\top, \qquad J_{D \leftarrow \ell} = A_D A_{D-1} \cdots A_{\ell+1}$$
+
     Summing across layers with residual scale $\alpha_{\text{res}} = 1/\sqrt{D}$ (when Skip is ON, else $1$) and width-scaling preconditioning factor $c_\ell(m)$ yields the exact symmetric positive semidefinite operator:
+
     $$G_{\text{GN}} = \sum_{\ell=1}^D \alpha_{\text{res}}^2 \, \frac{\|u_{\ell-1}\|_2^2}{n} \, c_\ell(m) \, J_{D \leftarrow \ell} J_{D \leftarrow \ell}^\top$$
+
     Under $\mu$P (`mup=true`), $c_\ell(m) \equiv 1$ and readout forward scaling stays $O(1)$, making the entire eigenvalue spectrum $\lambda_1(G_{\text{GN}}) \ge \dots \ge \lambda_n(G_{\text{GN}})$ strictly invariant across $m \in \{1, 2, 4, 8, 16, 32\}$ (verified to $10^{-12}$ relative tolerance in `tests/test_hydration_invariants.py`).
 
     ### 2. Exact Analytical Jacobians of Pre-RMSNorm & SwiGLU
     - **RMSNorm:** Let $r(h) = \sqrt{\frac{1}{n}\|h\|_2^2 + \epsilon}$ and $\mathrm{RMSNorm}(h) = h / r(h)$. Differentiating directly gives the exact projection-like Jacobian:
+
       $$J_{\text{RMS}}(h) = \frac{1}{r(h)}\left(I_n - \frac{h h^\top}{n\, r(h)^2}\right)$$
+
       Notice $J_{\text{RMS}}(h)$ annihilates radial norm perturbations along $h$ (up to $\epsilon$), preventing multiplicative radial explosion across depth.
     - **SwiGLU Gated Block:** For $f(u) = W_d \left(\mathrm{SiLU}(W_g u) \odot (W_u u)\right)$ with $\mathrm{SiLU}'(z) = \sigma(z)(1 + z(1 - \sigma(z)))$, the exact Jacobian is:
+
       $$J_{\text{SwiGLU}}(u) = W_d \left(\mathrm{diag}\!\left(\mathrm{SiLU}'(W_g u) \odot (W_u u)\right) W_g + \mathrm{diag}\!\left(\mathrm{SiLU}(W_g u)\right) W_u\right)$$
+
     Both analytical Jacobians are verified against central finite differences to $< 10^{-6}$ in `tests/test_hydration_invariants.py`.
 
 ??? abstract "Epistemic Audit: Empirical Reality vs. Mathematical Scaffolding"

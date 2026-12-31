@@ -44,12 +44,16 @@ Open [Lab 03: Rotated Geometry, the $2/L$ Cliff & Stochastic Preconditioning](..
 
     ### 2. Five-Step Quintic Newton-Schulz Orthogonalization (`opt_autopsy/export_telemetry.py`)
     For a 2D momentum matrix $M \in \mathbb{R}^{m \times n}$ normalized to $X_0 = M / (\|M\|_F + \epsilon)$ (so singular values lie in $[0, 1]$), Muon iterates:
+
     $$X_{t+1} = a X_t + \left(b (X_t X_t^\top) + c (X_t X_t^\top)^2\right) X_t, \qquad (a, b, c) = (3.4445, -4.7750, 2.0315)$$
+
     Because $X_t = U \Sigma_t V^\top$ preserves singular vectors at every iteration, each singular value $\sigma_i \in (0, 1]$ evolves via the odd quintic map $p(\sigma) = a\sigma + b\sigma^3 + c\sigma^5$, driving all nonzero singular values rapidly into $[0.7, 1.3]$ in 5 matmuls—producing an approximate polar factor $U V^\top$ with strict $O(m) \times O(n)$ left/right equivariance.
 
     ### 3. Stochastic Newton Variance Amplification
     For $\tilde{g}_k = H w_k + \sigma \xi_k$ with $\mathrm{Cov}(\xi_k) = I$, the single-step excess risk injected by stochastic Newton's noise term $-\eta H^{-1}\sigma \xi_k$ is:
+
     $$\mathbb{E}\!\left[\frac{1}{2}(\eta \sigma H^{-1}\xi_k)^\top H (\eta \sigma H^{-1}\xi_k)\right] = \frac{\eta^2 \sigma^2}{2}\,\mathrm{tr}(H^{-1}) = \frac{\eta^2 \sigma^2}{2}\left(\frac{1}{\lambda_{\max}} + \frac{1}{\lambda_{\min}}\right)$$
+
     Comparing against SGD's injected risk $\frac{\alpha^2 \sigma^2}{2}\mathrm{tr}(H)$, Newton's flat-direction variance scales inversely with $\lambda_{\min} \to 0$, explaining why un-damped $H^{-1}$ explodes in high-noise regimes.
 
 ??? abstract "Epistemic Audit: Empirical Reality vs. Mathematical Scaffolding"

@@ -46,12 +46,16 @@ Open [Lab 05: Finite-Sum vs. Infinite-Stream Data](../labs/lab_05_stream.html) t
     Consider the 2-mode population quadratic $R(w) = \frac{1}{2}\sum_{j=1}^2 \lambda_j w_j^2$ ($\lambda_1 = 1.0, \lambda_2 = 0.05$) with per-example noisy gradients $g_i(w) = H_i w + \xi_i$, $\mathbb{E}[H_i] = H$, $\mathbb{E}[\xi_i] = 0$, $\mathrm{Cov}(\xi_i) = \sigma^2 I$, and curvature heterogeneity $\mathbb{E}[\|(H_i - H) v\|^2] = \tau^2 \|v\|^2$.
 
     On a finite dataset of size $n$, the sample-average linear perturbation $\bar{\xi}_n = \frac{1}{n}\sum_{i=1}^n \xi_i$ has variance $\sigma^2 / n$ per coordinate, shifting the empirical risk minimizer to $\hat{w}_{n,j} = -\bar{\xi}_{n,j} / \lambda_j$. Hence the exact expected population risk of the converged ERM solution is:
+
     $$R_{\text{ERM}}(n) = \mathbb{E}\!\left[\frac{1}{2}\sum_{j=1}^2 \lambda_j \hat{w}_{n,j}^2\right] = \frac{\sigma^2}{2n}\left(\frac{1}{\lambda_1} + \frac{1}{\lambda_2}\right)$$
 
     ### 2. Exact Empirical vs. Population Risk Decomposition
     Let $a_{j,k} = \prod_{t=1}^k (1 - \alpha_t \lambda_j)$ be the mean contraction factor of any linear finite-sum recursion starting at $w_0$, and let $\delta_{j,k}$ be its accumulated algorithmic variance. Because $w_0$ and $\bar{\xi}_n$ are independent:
+
     $$\hat{F}_k^{\text{emp}} = \frac{1}{2}\sum_{j=1}^2 \lambda_j \left(a_{j,k}^2\left(v_{j,0} + \frac{\sigma^2}{n\lambda_j^2}\right) + \delta_{j,k}\right)$$
+
     $$F_k^{\text{pop}} = \frac{1}{2}\sum_{j=1}^2 \lambda_j \left(a_{j,k}^2 v_{j,0} + (1 - a_{j,k})^2 \frac{\sigma^2}{n\lambda_j^2} + \delta_{j,k}\right)$$
+
     Minimizing $a^2 v_0 + (1-a)^2 \mathrm{erm}$ over $a \in [0, 1]$ yields the **exact early-stopping Bayes ridge lower bound** $F_{\text{Bayes}}(n) = \frac{1}{2}\sum_j \lambda_j \frac{v_{j,0}\,\mathrm{erm}_j}{v_{j,0} + \mathrm{erm}_j} < R_{\text{ERM}}(n)$—explaining why early stopping slightly outperforms converged ERM on finite data (verified explicitly in `tests/test_hydration_invariants.py`).
 
     ### 3. Why SVRG Cancels Additive Noise Yet Stalls at $n \ge C$

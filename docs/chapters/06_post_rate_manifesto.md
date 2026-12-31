@@ -51,7 +51,9 @@ Open [Lab 06: Empirical Telemetry Autopsy Viewer](../labs/lab_06_autopsy.html) t
 ??? note "Proof Drawer: HVP Lanczos Precision Guarantee & Telemetry Schema v1.0.0"
     ### 1. Matrix-Free Forward-Over-Reverse HVP & Full Reorthogonalization
     For any Flax NNX module split via `graphdef, params, rest = nnx.split(model, nnx.Param, ...)` and flattened to $w \in \mathbb{R}^d$, computing $H v = \nabla^2 f(w) v$ requires only one forward-mode Jacobian-vector product of the reverse-mode gradient:
+
     $$H v = \mathrm{jvp}(\nabla f, (w,), (v,))[1]$$
+
     This costs $O(1)$ gradient evaluations in time and $O(d)$ memory (never materializing the $d \times d$ Hessian). Maintaining the Krylov basis $\{q_1, \dots, q_m\}$ in float64 with **double-pass modified Gram-Schmidt reorthogonalization** prevents numerical loss of orthogonality even when the model runs in float32, matching exact dense `jax.hessian` top eigenvalues to **$< 10^{-4}$ relative error** (verified directly in `tests/test_opt_autopsy_golden.py`).
 
     ### 2. Telemetry JSON Schema (`v1.0.0`)

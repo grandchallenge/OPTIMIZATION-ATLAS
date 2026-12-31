@@ -40,19 +40,24 @@ Open [Lab 01: The 2/L Cliff, $(L_0, L_1)$ Smoothness & Clipping](../labs/lab_01_
 ??? note "Proof Drawer: Exact $(L_0, L_1)$ Quartic Mechanics & Clipped Descent Lemma"
     ### 1. Exact Lab 01 Objective, Gradient & Hessian Spectrum
     Lab 01 executes the exact coupled 2D quartic objective with floor curvature $L_0$, valley curvature $\lambda_{\min} = 0.25$, and quartic growth parameter $L_1 \ge 0$:
+
     $$f(w_1, w_2) = \frac{1}{2}\left(L_0 w_1^2 + \lambda_{\min} w_2^2\right) + \frac{1}{4} L_1 \left(w_1^4 + \frac{1}{4} w_1^2 w_2^2\right)$$
 
     Its exact gradient and symmetric $2 \times 2$ Hessian are:
+
     $$\nabla f(w) = \begin{pmatrix} L_0 w_1 + L_1 w_1^3 + \frac{1}{8} L_1 w_1 w_2^2 \\ \lambda_{\min} w_2 + \frac{1}{8} L_1 w_1^2 w_2 \end{pmatrix}, \qquad H(w) = \begin{pmatrix} L_0 + 3 L_1 w_1^2 + \frac{1}{8} L_1 w_2^2 & \frac{1}{4} L_1 w_1 w_2 \\ \frac{1}{4} L_1 w_1 w_2 & \lambda_{\min} + \frac{1}{8} L_1 w_1^2 \end{pmatrix}$$
 
     The exact local sharpness (top Hessian eigenvalue) is computed in closed form at every point $w$:
+
     $$\lambda_{\max}(H(w)) = \frac{H_{11} + H_{22} + \sqrt{(H_{11} - H_{22})^2 + 4 H_{12}^2}}{2}$$
 
     Because $H_{11}(w)$ grows quadratically in $w_1$ whenever $L_1 > 0$, no global Lipschitz constant $L < \infty$ exists on $\mathbb{R}^2$. Along any ray from the origin, the region $\mathcal{U}_\eta = \{w : \eta \lambda_{\max}(H(w)) > 2\}$ forms an exact outer instability frontier shaded in Panel A of Lab 01.
 
     ### 2. Why Clipped GD Converges Under $(L_0, L_1)$-Smoothness (Zhang et al., 2020)
     Suppose $\|\nabla^2 f(w)\|_2 \le L_0 + L_1 \|\nabla f(w)\|_2$. Taking a clipped step $w_{k+1} = w_k - \eta_k g_k$ with $\eta_k = \eta \min(1, c / \|g_k\|_2)$ guarantees $\|w_{k+1} - w_k\|_2 \le \eta c$. By Grönwall's inequality along the segment $[w_k, w_{k+1}]$, if $\eta c \le 1 / L_1$, the local curvature along the entire step stays bounded by $e (L_0 + L_1 \|g_k\|_2)$. Substituting into Taylor's theorem yields strict descent:
+
     $$f(w_{k+1}) - f(w_k) \le -\eta_k \|g_k\|_2^2 + \frac{e}{2}(L_0 + L_1 \|g_k\|_2)\,\eta_k^2 \|g_k\|_2^2 < 0$$
+
     whenever $\eta < \frac{1}{2 e L_0}$ and $\eta c < \frac{1}{2 e L_1}$. Unclipped GD lacks the $c / \|g_k\|_2$ factor, so the $L_1 \eta^2 \|g_k\|_2^3$ term dominates the linear $-\eta \|g_k\|_2^2$ descent term whenever $\|g_k\|_2 > 1 / (\eta L_1)$.
 
 ??? abstract "Epistemic Audit: Empirical Reality vs. Mathematical Scaffolding"

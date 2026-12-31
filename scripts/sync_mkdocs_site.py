@@ -39,7 +39,18 @@ def convert_myst_dropdowns(md_text: str) -> str:
     def _repl(match: re.Match[str]) -> str:
         title = match.group(1).strip()
         body = match.group(2).strip("\n")
-        indented = "\n".join(("    " + line if line.strip() else "") for line in body.splitlines())
+        # Ensure standalone $$...$$ display math lines have blank lines before/after for pymdownx.arithmatex
+        raw_lines = body.splitlines()
+        spaced: list[str] = []
+        for idx, line in enumerate(raw_lines):
+            stripped = line.strip()
+            is_display = stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) > 4
+            if is_display and spaced and spaced[-1].strip() != "":
+                spaced.append("")
+            spaced.append(line)
+            if is_display and idx + 1 < len(raw_lines) and raw_lines[idx + 1].strip() != "":
+                spaced.append("")
+        indented = "\n".join(("    " + line if line.strip() else "") for line in spaced)
         kind = "abstract" if "Epistemic" in title else "note"
         return f'??? {kind} "{title}"\n{indented}'
 

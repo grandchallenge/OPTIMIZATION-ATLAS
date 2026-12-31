@@ -40,21 +40,28 @@ Open [Lab 02: Critical Batch Size ($B_{\text{crit}}$) & WSD Phase Transitions](.
 ??? note "Proof Drawer: Exact Two-Mode Variance Recursion, $F_\infty$ & Unbiased $B_{\text{simple}}$"
     ### 1. Exact Two-Mode SGD Variance Recursion (Lab 02 Kernel)
     Consider $f(w) = \frac{1}{2}(\lambda_1 w_1^2 + \lambda_2 w_2^2)$ with $\lambda_1 = 1.0, \lambda_2 = 0.05$ ($\kappa = 20$), initial second moments $v_{1,0} = 4.0, v_{2,0} = 36.0$ ($F_0 = 2.90$), and mini-batch gradient noise variance $\sigma^2 / B$ per coordinate. Taking $w_{k+1} = w_k - \alpha_k (\nabla f(w_k) + \xi_k)$ yields the **exact** deterministic recursion for $v_{j,k} = \mathbb{E}[w_{j,k}^2]$:
+
     $$v_{j,k+1} = (1 - \alpha_k \lambda_j)^2 v_{j,k} + \alpha_k^2 \frac{\sigma^2}{B}, \qquad F_k = \frac{1}{2}\sum_{j=1}^2 \lambda_j v_{j,k}$$
 
     ### 2. Closed-Form Stationary Noise Floor ($\alpha \lambda_1 < 2$)
     Setting $v_{j,k+1} = v_{j,k} = v_{j,\infty}$ gives $(2\alpha\lambda_j - \alpha^2\lambda_j^2) v_{j,\infty} = \alpha^2 \sigma^2 / B$, hence:
+
     $$F_\infty = \frac{1}{2}\sum_{j=1}^2 \lambda_j v_{j,\infty} = \frac{\alpha \sigma^2}{2B}\left(\frac{1}{2 - \alpha\lambda_1} + \frac{1}{2 - \alpha\lambda_2}\right)$$
+
     Notice two critical laws: (i) $F_\infty$ scales linearly with $\alpha / B$, which is why WSD's cooldown collapses the noise ball, and (ii) as $\alpha \lambda_1 \to 2^-$, $F_\infty$ diverges hyperbolically at the $2/L$ stability cliff.
 
     ### 3. Exact Single-Step Optimal Step Size $\alpha_k^*(B)$
     Minimizing $F_{k+1}(\alpha)$ with respect to $\alpha \in [0, \alpha_{\max}]$ sets $\frac{dF_{k+1}}{d\alpha} = 0$, giving:
+
     $$\alpha_k^*(B) = \min\!\left(\alpha_{\max},\; \frac{\sum_{j=1}^2 \lambda_j^2 v_{j,k}}{\sum_{j=1}^2 \lambda_j^3 v_{j,k} + (\sigma^2 / B)\sum_{j=1}^2 \lambda_j}\right)$$
+
     Lab 02 Panel B integrates this exact recurrence for every $B \in \{2^0, \dots, 2^{10}\}$ until $F_k \le F_{\text{target}} = 0.03$, tracing the exact Pareto frontier $(T(B), E(B)/E_{\min})$ without any approximation.
 
     ### 4. Unbiased McCandlish Estimator (`opt_autopsy/noise_scale.py`)
     Given $M \ge 2$ independent microbatch gradients $g_1, \dots, g_M$ of size $b$ with sample mean $\bar{g} = \frac{1}{M}\sum_{i=1}^M g_i$:
+
     $$S_b = \frac{1}{M - 1}\sum_{i=1}^M \|g_i - \bar{g}\|_2^2 \implies \widehat{\mathrm{tr}(\Sigma)} = b \cdot S_b, \qquad \widehat{\|\nabla f\|_2^2} = \max\!\left(\|\bar{g}\|_2^2 - \frac{S_b}{M},\; \epsilon\right)$$
+
     Subtracting $S_b / M$ removes the upward variance bias in $\|\bar{g}\|_2^2$, guaranteeing $\mathbb{E}[\widehat{\mathrm{tr}(\Sigma)}] = \mathrm{tr}(\Sigma)$ and $\mathbb{E}[\|\bar{g}\|_2^2 - S_b/M] = \|\nabla f\|_2^2$ identically.
 
 ??? abstract "Epistemic Audit: Empirical Reality vs. Mathematical Scaffolding"
